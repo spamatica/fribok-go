@@ -36,13 +36,26 @@ type ClosePlan struct {
 	// Enabled lists accounts that closing enables from the template because
 	// it needs them (the result accounts and 8999).
 	Enabled []string
+	// Merged lists the owner's equity accounts (enskild firma) whose balances
+	// are moved into CarryAccount in the opening balances.
+	Merged []string
 }
 
-// DefaultCloseAccounts proposes the account for the year's result (2099 or
-// 2069) and the one for the carried result (2098 or 2091). Of each pair it
-// prefers the account the company already uses, then an enabled one, then one
-// in the company's template. Either may be "" if none of them exists.
+// DefaultCloseAccounts proposes the account for the year's result and the one
+// the result is carried to, by company form (see closeSchemeFor): 2099/2098
+// for an aktiebolag, 2069/2068 for an ideell förening, 2019/2010 for an
+// enskild firma. Of the candidates it prefers the account the company already
+// uses, then an enabled one, then one in the company's template. Either may be
+// "" if none of them exists, or for a handelsbolag (divided by hand).
 func (s *Store) DefaultCloseAccounts(ctx context.Context, companyID int64) (result, carry string, err error) {
+	c, err := s.Company(ctx, companyID)
+	if err != nil {
+		return "", "", err
+	}
+	sc := closeSchemeFor(c.Type)
+	if sc.manual {
+		return "", "", nil
+	}
 	used, err := inUseSet(ctx, s.db, companyID)
 	if err != nil {
 		return "", "", err
@@ -77,10 +90,10 @@ func (s *Store) DefaultCloseAccounts(ctx context.Context, companyID int64) (resu
 		}
 		return "", nil
 	}
-	if result, err = pick("2099", "2069"); err != nil {
+	if result, err = pick(sc.result...); err != nil {
 		return
 	}
-	carry, err = pick("2098", "2091")
+	carry, err = pick(sc.carry...)
 	return
 }
 
@@ -95,7 +108,9 @@ func (s *Store) PlanClose(ctx context.Context, companyID, yearID int64, resultAc
 //     left as they are; a new year simply has no opening balance for them.)
 //  2. Creates the following fiscal year if it does not exist.
 //  3. Writes its opening balances: every balance account's closing balance,
-//     with the result account's balance moved to CarryAccount.
+//     with the result account's balance moved to CarryAccount. For an
+//     enskild firma the owner's withdrawals and deposits (2011–2018) are
+//     moved there too.
 //  4. Locks the closed year completely.
 //
 // Empty account arguments use DefaultCloseAccounts.
@@ -158,7 +173,13 @@ func (s *Store) closeYear(ctx context.Context, companyID, yearID int64, resultAc
 			return plan, invalid("Kontot %s (%s) måste vara ett skuld- eller eget kapital-konto", a.num, a.label)
 		}
 	}
-	if resultAcct == carryAcct {
+	var ftyp string
+	if err := tx.QueryRowContext(ctx, `SELECT ftyp FROM company WHERE id=?`, companyID).Scan(&ftyp); err != nil {
+		return plan, err
+	}
+	merge := closeSchemeFor(ftyp).merge
+	// An enskild firma may book the result straight on its equity account.
+	if resultAcct == carryAcct && !merge {
 		return plan, invalid("Konto för årets resultat och balanserat resultat måste vara olika")
 	}
 
@@ -199,8 +220,14 @@ func (s *Store) closeYear(ctx context.Context, companyID, yearID int64, resultAc
 	plan.Result = -pl
 	if plan.Result != 0 {
 		newly, err := enableAccount(ctx, tx, companyID, "8999")
+		var ve *ValidationError
+		if errors.As(err, &ve) {
+			// Small charts such as K1 Mini have no 8999: add it as a custom account.
+			_, err = tx.ExecContext(ctx, `INSERT INTO account (company_id, number, name, type) VALUES (?, '8999', 'Årets resultat', 'K')`, companyID)
+			newly = true
+		}
 		if err != nil {
-			return plan, invalid("Kontot 8999 (Årets resultat) finns inte i kontoplanen eller dess mall")
+			return plan, err
 		}
 		if newly {
 			plan.Enabled = append(plan.Enabled, "8999")
@@ -237,9 +264,13 @@ func (s *Store) closeYear(ctx context.Context, companyID, yearID int64, resultAc
 		if (r.Type != "T" && r.Type != "S") || r.Closing == 0 {
 			continue
 		}
-		if r.Account == resultAcct {
+		switch {
+		case r.Account == resultAcct:
 			add(carryAcct, "", r.Closing)
-		} else {
+		case merge && mergedInto(r.Account, carryAcct):
+			add(carryAcct, "", r.Closing)
+			plan.Merged = append(plan.Merged, r.Account)
+		default:
 			add(r.Account, r.Name, r.Closing)
 		}
 	}

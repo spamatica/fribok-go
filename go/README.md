@@ -37,7 +37,8 @@ enabled account that is not in the template is a *custom* account.
   filters narrow the list, and "Aktivera alla som visas" enables the filtered
   set. An account with postings or balances cannot be disabled.
 - Closing a year enables the result accounts and 8999 from the template when
-  it needs them, preferring the accounts the company already uses.
+  it needs them, preferring the accounts the company already uses. A chart
+  without 8999 (K1 Mini) gets it as a custom account.
 - Databases from before templates are migrated: each company gets a template
   made from its existing accounts, all enabled.
 
@@ -80,9 +81,22 @@ tested through a JS engine in `picker_test.go`.
   corrected once), followed by a new voucher.
 - Closing a year (`/c/{id}/close`, with a preview that runs the same code and
   rolls back): books any result not yet booked as voucher BS1 (8999 against
-  2099 or 2069), creates the next fiscal year if missing, writes its opening
-  balances (the result account's balance moves to 2098 or 2091) and locks the
-  closed year completely.
+  the result account), creates the next fiscal year if missing, writes its
+  opening balances (the result account's balance moves to the carry account)
+  and locks the closed year completely. The proposed accounts follow the
+  company form (set on the company page, kept as SIE `#FTYP`):
+
+  | Company form | Result | Carried to |
+  |---|---|---|
+  | Aktiebolag, ekonomisk förening, others | 2099 (BAS96 2999) | 2098 or 2091 (BAS96 2997) |
+  | Ideell förening, stiftelse, trossamfund | 2069 | 2068 or 2067 |
+  | Enskild firma | 2019 (BAS96 2919; K1 Mini 2010) | 2010 (BAS96 2910) |
+  | Handelsbolag, kommanditbolag | entered by hand (divided per partner) | |
+  | Not set | 2099 or 2069 | 2098 or 2091 |
+
+  For an enskild firma the owner's other equity accounts in the carry
+  account's group of ten (withdrawals 2011–2013, deposits 2017–2018) are also
+  moved into 2010 in the opening balances.
 - Deleting a voucher is a narrow exception, for undoing a slip: only the most
   recently posted voucher of the company, never in a locked period. The
   voucher is moved to a log of deleted vouchers (`/c/{id}/deleted`) with time
@@ -98,7 +112,7 @@ The ledger and web tests import any `*.se` file placed in `../test_files/`
 closing balances against the file's own `#UB`/`#RES` records.
 
 ## Pages
-Companies (create new from a template, or import SIE), chart templates, chart
+Companies (create new from a template, or import SIE; company form), chart templates, chart
 of accounts (enable/disable from the template, custom accounts, rename, VAT
 box), vouchers (enter, correct), general ledger, trial balance, income
 statement and balance sheet (both with the previous year alongside), VAT

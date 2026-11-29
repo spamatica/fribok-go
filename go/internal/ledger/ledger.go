@@ -117,6 +117,8 @@ var migrations = []string{
 	    start_date TEXT NOT NULL,
 	    end_date   TEXT NOT NULL
 	 );`,
+	// The company form as a SIE #FTYP code (AB, E, I, ...), '' if not set.
+	`ALTER TABLE company ADD COLUMN ftyp TEXT NOT NULL DEFAULT '';`,
 }
 
 func (s *Store) migrate() error {
@@ -152,16 +154,17 @@ type Company struct {
 	OrgNr    string
 	Currency string
 	KPType   string
+	Type     string // company form, a SIE #FTYP code such as AB, E or I; "" if not set
 	// TemplateID is the chart template the company's accounts come from, or 0.
 	TemplateID   int64
 	TemplateName string
 }
 
-const companyCols = `c.id, c.name, c.org_nr, c.currency, c.kp_type, COALESCE(c.template_id, 0), COALESCE(t.name, '')`
+const companyCols = `c.id, c.name, c.org_nr, c.currency, c.kp_type, c.ftyp, COALESCE(c.template_id, 0), COALESCE(t.name, '')`
 
 func scanCompany(sc interface{ Scan(...any) error }) (Company, error) {
 	var c Company
-	err := sc.Scan(&c.ID, &c.Name, &c.OrgNr, &c.Currency, &c.KPType, &c.TemplateID, &c.TemplateName)
+	err := sc.Scan(&c.ID, &c.Name, &c.OrgNr, &c.Currency, &c.KPType, &c.Type, &c.TemplateID, &c.TemplateName)
 	return c, err
 }
 
@@ -249,8 +252,8 @@ func (s *Store) ImportSIE(ctx context.Context, doc *sie.Document) (int64, error)
 	defer tx.Rollback()
 
 	res, err := tx.ExecContext(ctx,
-		`INSERT INTO company (name, org_nr, currency, kp_type) VALUES (?,?,?,?)`,
-		doc.CompanyName, doc.OrgNr, doc.Currency, doc.KPType)
+		`INSERT INTO company (name, org_nr, currency, kp_type, ftyp) VALUES (?,?,?,?,?)`,
+		doc.CompanyName, doc.OrgNr, doc.Currency, doc.KPType, strings.ToUpper(strings.TrimSpace(doc.CompanyType)))
 	if err != nil {
 		return 0, err
 	}

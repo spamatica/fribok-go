@@ -239,6 +239,26 @@ func (s *Server) lockYear(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, fmt.Sprintf("/c/%d/", p.Company.ID), http.StatusSeeOther)
 }
 
+func (s *Server) setCompanyType(w http.ResponseWriter, r *http.Request) {
+	p, ok := s.load(w, r, false)
+	if !ok {
+		return
+	}
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "bad form", http.StatusBadRequest)
+		return
+	}
+	if err := s.store.SetCompanyType(r.Context(), p.Company.ID, r.PostForm.Get("ftyp")); err != nil {
+		if msg, ok := validationMsg(err); ok {
+			http.Error(w, msg, http.StatusUnprocessableEntity)
+			return
+		}
+		s.fail(w, err)
+		return
+	}
+	http.Redirect(w, r, fmt.Sprintf("/c/%d/", p.Company.ID), http.StatusSeeOther)
+}
+
 // sameOrigin rejects cross-site POSTs. The app has no login, so without this
 // any web page the user visits could post forms to localhost.
 func sameOrigin(next http.Handler) http.Handler {

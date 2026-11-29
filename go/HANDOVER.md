@@ -32,29 +32,14 @@ doesn't need any of that.
 ## Part 1: usable for a förening and an enskild firma
 In priority order.
 
-### 1. Year-end closing by company type (most important, small)
-`DefaultCloseAccounts` in `internal/ledger/close.go` (lines 80–83) chooses
-the result account from `2099, 2069` and the carry-forward account from
-`2098, 2091`, independently and in that order. On BAS 2026 all four accounts
-exist, so a company that hasn't used 2069 gets the AB accounts 2099 → 2098.
-The user can type other accounts on the closing page, but has to know which
-ones are right.
-
-| Type | Result account | Carried forward to |
-|---|---|---|
-| Aktiebolag | 2099 | 2098 (later moved to 2091 when the AGM decides) |
-| Förening | 2069 Årets resultat | 2068 Överskott från föregående år, or 2067 Balanserat överskott |
-| Enskild firma | 2019 Årets resultat | 2010 Eget kapital, see below |
-
-Closing an enskild firma takes one more step: in the new year's opening
-balances, 2019 and the year's withdrawals and deposits (2011, 2013, 2017,
-2018) are moved into 2010. The Go version doesn't do this today.
-
-Suggested approach: add a company type column (migration in
-`internal/ledger/ledger.go`) and a choice on the company forms. Have the
-closing defaults and the opening balance move depend on it. Old charts use
-other numbers: BAS96 uses 2999/2919/2929…, and K1 enskild uses 2019/2010.
-Detect those from the template, or let the user set them once per company.
+### 1. Year-end closing by company type (done)
+Done after this document was first written: the company form (SIE `#FTYP`)
+is set on the company page and decides the proposed closing accounts. For an
+enskild firma, the withdrawals and deposits are moved into 2010. See
+"Bookkeeping rules enforced" in `README.md` and `internal/ledger/companytype.go`.
+Still open: handelsbolag and kommanditbolag, where the result has to be
+divided between the partners (2019, 2029 …). Today the user books that
+division by hand and enters the accounts.
 
 ### 2. NE-bilaga for an enskild firma (moderate)
 The income tax return of an enskild firma needs the NE appendix: the totals
@@ -94,7 +79,7 @@ except as an ordinary voucher. The Java version has
 `gui/accountingyear/SSStartingAmountFrame.java`. A form that writes the
 opening balances of a year that has no previous year would cover it.
 
-After item 1, the program is usable for a förening. After items 1–3 it is
+With item 1 done, the program is usable for a förening. After items 1–3 it is
 usable for an enskild firma.
 
 ## Part 2: other open items in the bookkeeping part

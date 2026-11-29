@@ -1,7 +1,7 @@
 {{template "head" .Company.Name}}
 {{template "nav" .}}
 <h1>{{.Company.Name}}</h1>
-<p class="muted">{{.Company.OrgNr}}</p>
+<p class="muted">{{.Company.OrgNr}}{{if and .Company.OrgNr .Company.Type}} · {{end}}{{if .Company.Type}}{{companyTypeLabel .Company.Type}}{{end}}</p>
 <h2>Räkenskapsår</h2>
 <table>
 <thead><tr><th>Räkenskapsår</th><th>Status</th><th>Gå till</th></tr></thead>
@@ -27,6 +27,17 @@
     <select name="year">{{range .Years}}<option value="{{.ID}}">{{.Start}} – {{.End}}</option>{{end}}</select>
     <label>Lås till och med <input name="until" size="10" maxlength="10" placeholder="yyyy-mm-dd" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" title="Datum som yyyy-mm-dd" inputmode="numeric" autocomplete="off" required></label>
     <button>Lås</button>
+  </p>
+</form>
+<h2>Företagsform</h2>
+<p class="muted">Styr vilka konton bokslutet föreslår: årets resultat på 2099 och balanserat på 2098 för aktiebolag och ekonomiska föreningar, 2069 och 2068 för ideella föreningar och stiftelser, 2019 och 2010 för enskild firma (där även årets egna uttag och insättningar förs över till 2010). Följer med i SIE-exporten (#FTYP).</p>
+<form method="post" action="/c/{{.Company.ID}}/type">
+  <p>
+    <select name="ftyp">
+      <option value="">Ej angiven</option>
+      {{range companyTypes}}<option value="{{.Code}}"{{if eq .Code $.Company.Type}} selected{{end}}>{{.Label}}</option>{{end}}
+    </select>
+    <button>Spara</button>
   </p>
 </form>
 <h2>Export</h2>

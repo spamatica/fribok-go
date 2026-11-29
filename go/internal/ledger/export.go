@@ -23,6 +23,7 @@ func (s *Store) Export(ctx context.Context, companyID int64) (*sie.Document, err
 		OrgNr:       c.OrgNr,
 		Currency:    c.Currency,
 		KPType:      c.KPType,
+		CompanyType: c.Type,
 	}
 	accounts, err := s.Accounts(ctx, companyID)
 	if err != nil {

@@ -26,6 +26,7 @@ type Document struct {
 	OrgNr       string
 	Currency    string
 	KPType      string // chart of accounts type, e.g. EUBAS97
+	CompanyType string // #FTYP, e.g. AB, E (enskild näringsidkare), I (ideell förening)
 	Years       []Year
 	Accounts    []Account
 	IB          []Balance // opening balances
@@ -181,6 +182,11 @@ func Parse(r io.Reader) (*Document, error) {
 				return nil, err
 			}
 			doc.Currency = args[0]
+		case "#FTYP":
+			if err := need(1); err != nil {
+				return nil, err
+			}
+			doc.CompanyType = args[0]
 		case "#KPTYP":
 			if err := need(1); err != nil {
 				return nil, err

@@ -23,6 +23,7 @@ func validationMsg(err error) (string, bool) {
 
 type companyForm struct {
 	Name, OrgNr, Start, End string
+	Type                    string // company form (SIE #FTYP code)
 	TemplateID              int64
 	EnableAll               bool
 	// NewForm: a blank form, where the newest built-in template is preselected.
@@ -58,7 +59,12 @@ func (s *Server) createCompany(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	f := companyForm{Name: r.PostForm.Get("name"), OrgNr: r.PostForm.Get("orgnr"),
-		Start: r.PostForm.Get("start"), End: r.PostForm.Get("end"), EnableAll: r.PostForm.Get("enable") == "all"}
+		Start: r.PostForm.Get("start"), End: r.PostForm.Get("end"), EnableAll: r.PostForm.Get("enable") == "all",
+		Type: r.PostForm.Get("ftyp")}
+	if !ledger.ValidCompanyType(f.Type) {
+		s.showIndex(w, r, f, "Okänd företagsform", http.StatusUnprocessableEntity)
+		return
+	}
 	if c := r.PostForm.Get("template"); c != "" {
 		id, err := strconv.ParseInt(c, 10, 64)
 		if err != nil {
@@ -75,6 +81,10 @@ func (s *Server) createCompany(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.showIndex(w, r, f, msg, http.StatusUnprocessableEntity)
+		return
+	}
+	if err := s.store.SetCompanyType(r.Context(), id, f.Type); err != nil {
+		s.fail(w, err)
 		return
 	}
 	http.Redirect(w, r, fmt.Sprintf("/c/%d/", id), http.StatusSeeOther)

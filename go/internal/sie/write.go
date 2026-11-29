@@ -26,6 +26,9 @@ func Write(w io.Writer, doc *Document, gen time.Time) error {
 	if doc.OrgNr != "" {
 		p("#ORGNR %s", doc.OrgNr)
 	}
+	if doc.CompanyType != "" {
+		p("#FTYP %s", doc.CompanyType)
+	}
 	if doc.Currency != "" {
 		p("#VALUTA %s", doc.Currency)
 	}

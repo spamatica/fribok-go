@@ -37,6 +37,9 @@ func New(store *ledger.Store) *Server {
 	funcs := template.FuncMap{
 		"kr":  func(o money.Ore) string { return o.Format() },
 		"neg": func(o money.Ore) money.Ore { return -o },
+		// The company forms offered in forms, and the name of one.
+		"companyTypes":     func() []ledger.CompanyType { return ledger.CompanyTypes },
+		"companyTypeLabel": ledger.CompanyTypeLabel,
 		// dict builds a map from key/value pairs, to pass several values to a template.
 		"dict": func(kv ...any) map[string]any {
 			m := map[string]any{}
@@ -85,6 +88,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /c/{id}/vouchers/{vid}/delete", s.deleteVoucher)
 	mux.HandleFunc("GET /c/{id}/deleted", s.deletedVouchers)
 	mux.HandleFunc("POST /c/{id}/lock", s.lockYear)
+	mux.HandleFunc("POST /c/{id}/type", s.setCompanyType)
 	mux.HandleFunc("GET /c/{id}/close", s.closeYear)
 	mux.HandleFunc("POST /c/{id}/close", s.closeYear)
 	mux.Handle("GET /static/", http.FileServerFS(staticFS))
