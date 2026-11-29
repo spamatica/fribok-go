@@ -14,6 +14,7 @@
     <a href="/c/{{$.Company.ID}}/trial?year={{.ID}}">saldobalans</a>
     <a href="/c/{{$.Company.ID}}/income?year={{.ID}}">resultaträkning</a>
     <a href="/c/{{$.Company.ID}}/balance?year={{.ID}}">balansräkning</a>
+    <a href="/c/{{$.Company.ID}}/vat?year={{.ID}}">moms</a>
     {{if lt .LockedUntil .End}}<a href="/c/{{$.Company.ID}}/close?year={{.ID}}">avsluta året</a>{{end}}
   </td>
 </tr>{{end}}

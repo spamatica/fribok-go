@@ -107,6 +107,16 @@ var migrations = []string{
 	`ALTER TABLE chart_template ADD COLUMN builtin INTEGER NOT NULL DEFAULT 0;
 	 ALTER TABLE template_account ADD COLUMN vat_code TEXT NOT NULL DEFAULT '';
 	 ALTER TABLE template_account ADD COLUMN sru TEXT NOT NULL DEFAULT '';`,
+	// VAT: the box of the VAT return an account is reported in (NULL: the
+	// default from the template's VAT code or the BAS number, '': none), and
+	// the VAT settlement vouchers booked here with their period.
+	`ALTER TABLE account ADD COLUMN vat_box TEXT;
+	 CREATE TABLE vat_settlement (
+	    voucher_id INTEGER PRIMARY KEY REFERENCES voucher(id) ON DELETE CASCADE,
+	    company_id INTEGER NOT NULL REFERENCES company(id) ON DELETE CASCADE,
+	    start_date TEXT NOT NULL,
+	    end_date   TEXT NOT NULL
+	 );`,
 }
 
 func (s *Store) migrate() error {

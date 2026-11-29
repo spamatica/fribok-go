@@ -11,6 +11,13 @@
       <option value="I"{{if eq .A.Type "I"}} selected{{end}}>Intäkt (I)</option>
       <option value="K"{{if eq .A.Type "K"}} selected{{end}}>Kostnad (K)</option>
     </select></label></p>
+  <p><label>Momsruta
+    <select name="vat_box">
+      <option value="default"{{if eq .VATChoice "default"}} selected{{end}}>Standard ({{if .VAT.Default}}ruta {{.VAT.Default}}{{else}}ingen ruta{{end}})</option>
+      <option value="none"{{if eq .VATChoice "none"}} selected{{end}}>Ingen ruta</option>
+      {{range .VATBoxes}}<option value="{{.Code}}"{{if eq $.VATChoice .Code}} selected{{end}}>{{.Code}} – {{.Label}}</option>{{end}}
+    </select></label>
+    <br><span class="muted">Rutan i momsdeklarationen som kontot redovisas i (se Moms). Standard kommer från mallens momskod eller BAS-kontonumret.</span></p>
   <p><button class="primary">Spara</button> <a href="/c/{{.P.Company.ID}}/accounts?q={{.A.Number}}">Avbryt</a></p>
 </form>
 {{if .InUse}}<p class="muted">Kontot har bokföringar eller saldon: namnet kan ändras, men typen kan inte ändras och kontot kan inte inaktiveras eller tas bort.</p>

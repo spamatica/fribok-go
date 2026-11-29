@@ -192,6 +192,9 @@ type accountEditPage struct {
 	InUse      bool
 	InTemplate bool
 	Error      string
+	VAT        ledger.AccountVAT
+	VATChoice  string // "default", "none" or a box code
+	VATBoxes   []ledger.VATBox
 }
 
 func (s *Server) showAccountEdit(w http.ResponseWriter, r *http.Request, p page, a ledger.Account, errMsg string, status int) {
@@ -200,7 +203,21 @@ func (s *Server) showAccountEdit(w http.ResponseWriter, r *http.Request, p page,
 		s.fail(w, err)
 		return
 	}
-	pg := accountEditPage{P: p, A: a, Error: errMsg}
+	pg := accountEditPage{P: p, A: a, Error: errMsg, VATBoxes: ledger.VATBoxes}
+	if pg.VAT, err = s.store.AccountVATBox(r.Context(), p.Company.ID, a.Number); err != nil {
+		s.fail(w, err)
+		return
+	}
+	switch {
+	case r.Method == http.MethodPost:
+		pg.VATChoice = r.PostForm.Get("vat_box")
+	case !pg.VAT.Explicit:
+		pg.VATChoice = "default"
+	case pg.VAT.Box == "":
+		pg.VATChoice = "none"
+	default:
+		pg.VATChoice = pg.VAT.Box
+	}
 	for _, row := range chart {
 		if row.Number == a.Number {
 			pg.InUse, pg.InTemplate = row.InUse, row.InTemplate
@@ -238,7 +255,15 @@ func (s *Server) updateAccount(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	typed := ledger.Account{Number: a.Number, Name: r.PostForm.Get("name"), Type: r.PostForm.Get("type")}
-	if err := s.store.UpdateAccount(r.Context(), p.Company.ID, a.Number, typed.Name, typed.Type); err != nil {
+	if !ledger.ValidVATChoice(r.PostForm.Get("vat_box")) {
+		s.showAccountEdit(w, r, p, typed, "Okänd momsruta", http.StatusUnprocessableEntity)
+		return
+	}
+	err = s.store.UpdateAccount(r.Context(), p.Company.ID, a.Number, typed.Name, typed.Type)
+	if err == nil && r.PostForm.Has("vat_box") {
+		err = s.store.SetAccountVATBox(r.Context(), p.Company.ID, a.Number, r.PostForm.Get("vat_box"))
+	}
+	if err != nil {
 		msg, ok := validationMsg(err)
 		if !ok {
 			s.fail(w, err)

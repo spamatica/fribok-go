@@ -41,6 +41,25 @@ enabled account that is not in the template is a *custom* account.
 - Databases from before templates are migrated: each company gets a template
   made from its existing accounts, all enabled.
 
+## VAT (moms)
+`/c/{id}/vat` shows the VAT return (momsdeklaration, boxes 05–62) for the whole
+fiscal year, a quarter, a month or any dates inside the year, in whole kronor
+with the accounts behind each box. Box 49 is the output VAT boxes minus box 48.
+
+- Each account has a VAT box, set on the account page. By default it comes
+  from the template's VAT code (the old Java charts carry them) or else from
+  the BAS number (2611 → 10, 2641 → 48, 3001 → 05, 4535 → 21, …; see
+  `basVATBoxes` in `internal/ledger/vat.go`). BAS95/BAS96 charts get no
+  number-based defaults.
+- "Bokför momsavräkning" books the settlement for the period: it zeroes the
+  period's VAT accounts against 2650, with box 49's whole kronor on 2650 and
+  the öre difference on 3740 (both enabled from the template if needed). The
+  date must be on or after the period end, and a period can only be settled
+  once (unless the settlement is corrected or deleted).
+- Settlements are left out of the report: those booked here, their
+  corrections, and vouchers shaped like one (a settlement account such as
+  2650 or 1650 with only VAT and rounding accounts), as in imported books.
+
 ## Voucher form keyboard
 Focus starts in the date field. Enter moves to the next field (Ctrl+Enter
 books). In an account field, Enter also fills in the amount that balances the
@@ -79,18 +98,19 @@ The ledger and web tests import any `*.se` file placed in `../test_files/`
 closing balances against the file's own `#UB`/`#RES` records.
 
 ## Pages
-Companies (create new from a template, or import SIE), chart templates,
-chart of accounts (enable/disable from the template, custom accounts, rename),
-vouchers (enter,
-correct), general ledger, trial balance, income statement and balance sheet
-(both with the previous year alongside), year-end closing, period locks and
-SIE export.
+Companies (create new from a template, or import SIE), chart templates, chart
+of accounts (enable/disable from the template, custom accounts, rename, VAT
+box), vouchers (enter, correct), general ledger, trial balance, income
+statement and balance sheet (both with the previous year alongside), VAT
+report and settlement, year-end closing, period locks and SIE export.
 
 Years that are known only from imported closing balances (`#UB`/`#RES` of a
 year without vouchers in the file) are shown in the reports and re-exported,
 but cannot be posted to or closed.
 
 ## Not done yet
-Journal report, VAT report, copying the enabled set from another company,
-merging a second SIE file into an existing company, SIE dimensions/objects,
-authentication, PDF output (use the browser's print function for now).
+Journal report, a VAT upload file for Skatteverket (eSKD XML), a VAT control
+report (output VAT against the sales in boxes 05–08, VAT accounts without a
+box), copying the enabled set from another company, merging a second SIE file
+into an existing company, SIE dimensions/objects, authentication, PDF output
+(use the browser's print function for now).

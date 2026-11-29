@@ -37,6 +37,16 @@ func New(store *ledger.Store) *Server {
 	funcs := template.FuncMap{
 		"kr":  func(o money.Ore) string { return o.Format() },
 		"neg": func(o money.Ore) money.Ore { return -o },
+		// dict builds a map from key/value pairs, to pass several values to a template.
+		"dict": func(kv ...any) map[string]any {
+			m := map[string]any{}
+			for i := 0; i+1 < len(kv); i += 2 {
+				m[kv[i].(string)] = kv[i+1]
+			}
+			return m
+		},
+		// kronor formats whole kronor, e.g. "1 234".
+		"kronor": func(k int64) string { f := money.Ore(k * 100).Format(); return f[:len(f)-3] },
 		// Replaced per request in render; this one only lets the templates parse.
 		"active": func(string) bool { return false },
 	}
@@ -66,6 +76,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /c/{id}/ledger", s.generalLedger)
 	mux.HandleFunc("GET /c/{id}/income", s.statement("income", report.IncomeStatement))
 	mux.HandleFunc("GET /c/{id}/balance", s.statement("balance", report.BalanceSheet))
+	mux.HandleFunc("GET /c/{id}/vat", s.vat)
+	mux.HandleFunc("POST /c/{id}/vat/settle", s.settleVAT)
 	mux.HandleFunc("GET /c/{id}/export.se", s.exportSIE)
 	mux.HandleFunc("GET /c/{id}/vouchers/new", s.newVoucherForm)
 	mux.HandleFunc("POST /c/{id}/vouchers", s.createVoucher)
@@ -95,8 +107,8 @@ func withPath(next http.Handler) http.Handler {
 }
 
 // sectionOf names the part of the app a request path belongs to, as used by
-// the top bar: "accounts", "vouchers", "ledger", "trial", "income" and
-// "balance" for those pages of a company, "" for the company's overview (and
+// the top bar: "accounts", "vouchers", "ledger", "trial", "income",
+// "balance" and "vat" for those pages of a company, "" for the company's overview (and
 // the pages reached from it), and "home" or "templates" outside companies.
 func sectionOf(path string) string {
 	parts := strings.Split(strings.Trim(path, "/"), "/")
@@ -105,7 +117,7 @@ func sectionOf(path string) string {
 			return ""
 		}
 		switch parts[2] {
-		case "accounts", "vouchers", "ledger", "trial", "income", "balance":
+		case "accounts", "vouchers", "ledger", "trial", "income", "balance", "vat":
 			return parts[2]
 		case "deleted": // the log of deleted vouchers
 			return "vouchers"

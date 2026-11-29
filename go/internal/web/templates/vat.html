@@ -1,0 +1,68 @@
+{{template "head" "Momsrapport"}}
+{{template "nav" .P}}
+<h1>Momsrapport</h1>
+{{if .P.Years}}
+{{template "yearpicker" .}}
+{{$base := printf "/c/%d/vat?year=%d" .P.Company.ID .P.Year.ID}}
+<p class="years noprint">Period:
+  {{template "vatperiod" (dict "P" .Whole "R" .R "Base" $base)}}
+  {{range .Quarters}}{{template "vatperiod" (dict "P" . "R" $.R "Base" $base)}}{{end}}
+</p>
+<p class="years noprint">Månad:
+  {{range .Months}}{{template "vatperiod" (dict "P" . "R" $.R "Base" $base)}}{{end}}
+</p>
+<form class="noprint" method="get" action="/c/{{.P.Company.ID}}/vat">
+  <input type="hidden" name="year" value="{{.P.Year.ID}}">
+  <label>Från <input name="from" value="{{.R.From}}" size="10" maxlength="10" placeholder="yyyy-mm-dd" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" required></label>
+  <label>till <input name="to" value="{{.R.To}}" size="10" maxlength="10" placeholder="yyyy-mm-dd" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" required></label>
+  <button>Visa</button>
+</form>
+{{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+{{if .Notice}}<p class="notice">{{.Notice}}</p>{{end}}
+
+<h2>Momsdeklaration {{.R.From}} – {{.R.To}}</h2>
+<p class="muted">Beloppen anges i hela kronor (öretal utelämnas), som på Skatteverkets blankett. Vilken ruta ett konto redovisas i ställs in på kontot under Kontoplan.</p>
+<table class="vat">
+<thead><tr><th>Ruta</th><th>Beskrivning</th><th class="n">Belopp (kr)</th></tr></thead>
+{{range .Sections}}
+<tbody>
+  <tr class="head"><td colspan="3">{{.Code}}. {{.Label}}</td></tr>
+  {{range $.R.Section .Code}}
+  <tr{{if not .Exact}} class="muted"{{end}}><td>{{.Code}}</td><td>{{.Label}}</td><td class="n">{{if .Exact}}{{kronor .Kronor}}{{end}}</td></tr>
+  {{range .Accounts}}<tr class="muted"><td></td><td class="ind"><a href="/c/{{$.P.Company.ID}}/ledger?year={{$.P.Year.ID}}&from={{.Account}}&to={{.Account}}">{{.Account}}</a> {{.Name}}</td><td class="n muted">{{kr .Amount}}</td></tr>{{end}}
+  {{end}}
+</tbody>
+{{end}}
+<tfoot><tr><td>49</td><td>{{if lt .R.Box49 0}}Moms att få tillbaka{{else}}Moms att betala{{end}}</td><td class="n">{{kronor .R.Box49}}</td></tr></tfoot>
+</table>
+
+{{if .R.Excluded}}
+<p class="muted">Momsavräkningar i perioden räknas inte med (de nollställer momskontona):
+{{range $i, $v := .R.Excluded}}{{if $i}}, {{end}}<a href="/c/{{$.P.Company.ID}}/vouchers?year={{$.P.Year.ID}}#v{{.ID}}">{{.Label}}</a> {{.Date}} {{.Text}}{{end}}.</p>
+{{end}}
+
+<section class="noprint">
+<h2>Momsavräkning</h2>
+<p class="muted">Momsavräkningen nollställer periodens momskonton mot redovisningskontot för moms (2650). Saldot på 2650 är sedan det som ska betalas till, eller fås tillbaka från, Skatteverket; betalningen bokförs som en vanlig verifikation (till exempel 2650 mot skattekontot 1630). Redovisningskontot får momsen i hela kronor som i ruta 49, och öresskillnaden bokförs på öres- och kronutjämning (3740). Bokförda avräkningar räknas inte med i senare rapporter.</p>
+{{if .R.SettleErr}}<p class="muted">{{.R.SettleErr}}.</p>
+{{else}}
+<table>
+<thead><tr><th>Konto</th><th>Namn</th><th class="n">Debet</th><th class="n">Kredit</th></tr></thead>
+<tbody>
+{{range .R.Settlement}}<tr><td>{{.Account}}</td><td>{{.Name}}</td>
+  <td class="n">{{if gt .Amount 0}}{{kr .Amount}}{{end}}</td><td class="n">{{if lt .Amount 0}}{{kr (neg .Amount)}}{{end}}</td></tr>{{end}}
+</tbody>
+</table>
+<form method="post" action="/c/{{.P.Company.ID}}/vat/settle?year={{.P.Year.ID}}">
+  <input type="hidden" name="from" value="{{.R.From}}">
+  <input type="hidden" name="to" value="{{.R.To}}">
+  <label>Datum <input name="date" value="{{.Date}}" size="10" maxlength="10" placeholder="yyyy-mm-dd" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" required></label>
+  <button class="primary">Bokför momsavräkning</button>
+</form>
+{{end}}
+</section>
+{{else}}<p class="muted">Företaget har inget räkenskapsår.</p>{{end}}
+{{template "foot"}}
+
+{{/* One period link, or the selected period. Expects P (a period), R (the report) and Base (the page URL). */}}
+{{define "vatperiod"}}{{if and (eq .P.From .R.From) (eq .P.To .R.To)}}<strong>{{.P.Label}}</strong>{{else}}<a href="{{.Base}}&amp;from={{.P.From}}&amp;to={{.P.To}}">{{.P.Label}}</a>{{end}}{{end}}
