@@ -133,6 +133,24 @@ tested through a JS engine in `picker_test.go`.
 - Schema changes go in `migrations` in `internal/ledger/ledger.go`
   (`schema.sql` is version 0 and is not edited).
 
+## Opening balances
+A company's first year in Fribok can be given opening balances by hand
+(`/c/{id}/opening`, "ingående balanser" on the company page), for books that
+move over from paper or another program. Only balance sheet accounts are
+accepted, each once, and debit must equal credit. The form closes once any
+part of the year is locked; later years always get their opening balances
+from the closing of the year before. Imported SIE files bring their own
+`#IB`.
+
+## Backup
+All companies live in one SQLite file (`fribok.db`, or the file given with
+`-db`). Swedish law requires keeping the books for seven years. The start
+page has "Ladda ner säkerhetskopia" (`GET /backup`), which writes a
+consistent copy with `VACUUM INTO` while the server keeps running, and
+downloads it as `fribok-YYYY-MM-DD.db`. To restore, stop the server and
+start it again with `-db` pointing at the copy (or copy it over
+`fribok.db`). Older copies are upgraded by the migrations when opened.
+
 ## Tests
 The ledger and web tests import any `*.se` file placed in `../test_files/`
 (git-ignored, since it is real accounting data) and check the computed
@@ -143,8 +161,10 @@ Companies (create new from a template, or import SIE; company form), chart
 templates, chart of accounts (enable/disable from the template, custom
 accounts, rename, VAT box, NE row), vouchers (enter, correct), general
 ledger, trial balance, income statement and balance sheet (both with the
-previous year alongside), VAT report and settlement, NE appendix and
-simplified year-end, year-end closing, period locks and SIE export.
+previous year alongside), opening balances for the first year, VAT
+report and settlement, NE appendix and
+simplified year-end, year-end closing, period locks, SIE export and
+backup download.
 
 Years that are known only from imported closing balances (`#UB`/`#RES` of a
 year without vouchers in the file) are shown in the reports and re-exported,

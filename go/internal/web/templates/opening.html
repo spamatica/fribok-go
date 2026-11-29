@@ -1,0 +1,35 @@
+{{template "head" "Ingående balanser"}}
+{{template "nav" .P}}
+<h1>Ingående balanser</h1>
+{{template "yearpicker" .}}
+{{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+{{if .St.Editable}}
+<p class="muted">Det här är företagets första räkenskapsår i Fribok. Ange saldona på balanskontona vid årets början, till exempel från förra årets bokslut på papper eller i ett annat program: tillgångar i debet, eget kapital och skulder i kredit. Summan av debet och kredit ska vara lika. Följande år får sina ingående balanser från bokslutet. Formuläret går inte att ändra när någon del av året har låsts.</p>
+<form method="post" action="/c/{{.P.Company.ID}}/opening?year={{.P.Year.ID}}">
+<datalist id="balance-accounts">{{range .Accounts}}<option value="{{.Number}}">{{.Number}} {{.Name}}</option>{{end}}</datalist>
+<table>
+<thead><tr><th>Konto</th><th class="n">Debet</th><th class="n">Kredit</th></tr></thead>
+<tbody>
+{{range .Rows}}<tr>
+  <td><input name="account" value="{{.Account}}" size="6" maxlength="10" list="balance-accounts" inputmode="numeric" autocomplete="off"></td>
+  <td class="n"><input name="debit" value="{{.Debit}}" size="12" inputmode="decimal" autocomplete="off"></td>
+  <td class="n"><input name="credit" value="{{.Credit}}" size="12" inputmode="decimal" autocomplete="off"></td>
+</tr>{{end}}
+</tbody>
+{{if .St.Lines}}<tfoot><tr><td>Sparat</td><td class="n">{{kr .Debit}}</td><td class="n">{{kr .Credit}}</td></tr></tfoot>{{end}}
+</table>
+<p><button class="primary">Spara</button> <span class="muted">Spara ger fler tomma rader.</span></p>
+</form>
+{{else}}
+<p class="muted">{{.St.Reason}}</p>
+{{if .St.Lines}}
+<table>
+<thead><tr><th>Konto</th><th>Namn</th><th class="n">Debet</th><th class="n">Kredit</th></tr></thead>
+<tbody>
+{{range .St.Lines}}<tr><td>{{.Account}}</td><td>{{.Name}}</td><td class="n">{{if gt .Amount 0}}{{kr .Amount}}{{end}}</td><td class="n">{{if lt .Amount 0}}{{kr (neg .Amount)}}{{end}}</td></tr>{{end}}
+</tbody>
+<tfoot><tr><td></td><td>Summa</td><td class="n">{{kr .Debit}}</td><td class="n">{{kr .Credit}}</td></tr></tfoot>
+</table>
+{{else}}<p>Inga ingående balanser.</p>{{end}}
+{{end}}
+{{template "foot"}}

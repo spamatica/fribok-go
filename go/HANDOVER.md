@@ -59,10 +59,9 @@ The NE page doubles as the simplified year-end accounts (förenklat
 årsbokslut) when that is chosen on the page. It is the default on the K1
 charts, and the page then has the U1–U4 disclosures and a signature line.
 
-### 4. Backup
-All data is one SQLite file (`fribok.db`), and it has to be kept for seven
-years. Add a "Ladda ner säkerhetskopia" link, using `VACUUM INTO` to write a
-consistent copy, plus a short note in the README.
+### 4. Backup (done)
+"Ladda ner säkerhetskopia" on the start page downloads a copy of the whole
+database, written with `VACUUM INTO`. See "Backup" in `README.md`.
 
 ### 5. Budget for a förening (nice to have)
 Many föreningar present a budget at the annual meeting and compare it with
@@ -70,13 +69,11 @@ the result. A budget per account per year, plus a budget column on the
 income statement, covers most of this. The Java version has
 `gui/budget` and `SSBudgetPrinter.java`.
 
-### 6. Opening balances for the first year (small)
-A company that moves over from paper has no way to enter opening balances,
-except as an ordinary voucher. The Java version has
-`gui/accountingyear/SSStartingAmountFrame.java`. A form that writes the
-opening balances of a year that has no previous year would cover it.
+### 6. Opening balances for the first year (done)
+`/c/{id}/opening` takes the opening balances of a company's first year until
+any part of it is locked. See "Opening balances" in `README.md`.
 
-With items 1–3 done, the program is usable for a förening and for an
+With items 1–4 and 6 done, the program is usable for a förening and for an
 enskild firma (the NE amounts are typed into Skatteverket's e-service).
 
 ## Part 2: other open items in the bookkeeping part
