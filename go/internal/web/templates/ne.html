@@ -1,0 +1,54 @@
+{{define "nerows"}}{{/* The rows of one section. Expects R (the report), L (lines) and P (the page). */}}
+{{range .L}}
+<tr><td>{{.Row}}</td><td>{{.Label}}</td><td class="muted">{{.Code}}</td><td class="n">{{if .Exact}}{{kronor .Kronor}}{{end}}</td></tr>
+{{range .Accounts}}<tr class="muted noprint"><td></td><td class="ind">{{if .Account}}<a href="/c/{{$.P.Company.ID}}/accounts/{{.Account}}">{{.Account}}</a> {{end}}{{.Name}}{{if .Check}} <strong>(kontrollera)</strong>{{end}}</td><td></td><td class="n">{{kr .Amount}}</td></tr>{{end}}
+{{end}}
+{{end}}
+{{template "head" (or (and .R.Simplified "Förenklat årsbokslut") "NE-bilaga")}}
+{{template "nav" .P}}
+{{if .P.Years}}
+<h1>{{if .R.Simplified}}Förenklat årsbokslut och NE-bilaga{{else}}NE-bilaga{{end}}</h1>
+{{template "yearpicker" .}}
+<p><strong>{{.P.Company.Name}}</strong>{{if .P.Company.OrgNr}}, {{.P.Company.OrgNr}}{{end}}. Räkenskapsår {{.R.Year.Start}} – {{.R.Year.End}}.</p>
+{{if ne .P.Company.Type "E"}}<p class="muted noprint">NE-bilagan gäller enskild näringsverksamhet. Företagsformen anges på <a href="/c/{{.P.Company.ID}}/">företagssidan</a>.</p>{{end}}
+
+<form class="noprint" method="post" action="/c/{{.P.Company.ID}}/ne/simplified?year={{.P.Year.ID}}">
+  <p>{{if .R.Simplified}}Upprättas som <strong>förenklat årsbokslut</strong> (K1, nettoomsättning normalt högst 3 miljoner kronor).
+     <input type="hidden" name="simplified" value="0"><button>Byt till vanligt årsbokslut</button>
+  {{else}}Kopplingen följer BAS tabell för <strong>vanligt årsbokslut</strong>.
+     <input type="hidden" name="simplified" value="1"><button>Byt till förenklat årsbokslut (K1)</button>{{end}}</p>
+</form>
+<p class="muted noprint">Belopp i hela kronor. Kontona förs till raderna enligt BAS kopplingstabeller för NE (bas.se, 2023); raden för ett konto kan ändras på kontot under Kontoplan. SRU-koden står efter beskrivningen.{{if .R.OldChart}} Kontoplanen har äldre numrering (BAS95/96), så inga konton kopplas automatiskt: ange raden på varje konto.{{end}}</p>
+
+{{if .R.Check}}<p class="error noprint">Kontrollera kopplingen för {{range $i, $a := .R.Check}}{{if $i}}, {{end}}<a href="/c/{{$.P.Company.ID}}/accounts/{{.Account}}">{{.Account}}</a>{{end}}: BAS anger flera möjliga rader (momspliktig eller momsfri intäkt, eller avskrivning på byggnader eller inventarier).</p>{{end}}
+{{if .R.Unmapped}}<p class="error noprint">Konton med saldo som inte förs till någon rad: {{range $i, $a := .R.Unmapped}}{{if $i}}, {{end}}<a href="/c/{{$.P.Company.ID}}/accounts/{{.Account}}">{{.Account}}</a> {{.Name}} ({{kr .Amount}}){{end}}.</p>{{end}}
+{{if ne .R.Assets .R.EquityLiab}}<p class="error">Tillgångarna ({{kr .R.Assets}}) och eget kapital och skulder ({{kr .R.EquityLiab}}) är inte lika stora.</p>{{end}}
+{{if ne (.R.Line "R11").Exact .R.Result}}<p class="error">Bokfört resultat enligt raderna ({{kr (.R.Line "R11").Exact}}) skiljer sig från bokföringens resultat ({{kr .R.Result}}).</p>{{end}}
+
+<h2>Balansräkning {{.R.Year.End}}</h2>
+<table>
+<thead><tr><th>Rad</th><th>Beskrivning</th><th>SRU</th><th class="n">Belopp (kr)</th></tr></thead>
+{{range slice .Sections 0 6}}{{$l := $.R.Section .}}{{if $l}}
+<tbody><tr class="head"><td colspan="4">{{.}}</td></tr>{{template "nerows" (dict "L" $l "P" $.P)}}</tbody>
+{{end}}{{end}}
+</table>
+{{if .R.Unbooked}}<p class="muted">Eget kapital (B10) innehåller årets resultat, {{kr .R.Unbooked}}, som ännu inte bokförts mot eget kapital (det görs när året avslutas).</p>{{end}}
+
+<h2>Resultaträkning {{.R.Year.Start}} – {{.R.Year.End}}</h2>
+<table>
+<thead><tr><th>Rad</th><th>Beskrivning</th><th>SRU</th><th class="n">Belopp (kr)</th></tr></thead>
+{{range slice .Sections 6}}{{$l := $.R.Section .}}{{if $l}}
+<tbody><tr class="head"><td colspan="4">{{.}}</td></tr>{{template "nerows" (dict "L" $l "P" $.P)}}</tbody>
+{{end}}{{end}}
+</table>
+
+{{if .R.Simplified}}
+{{if .R.U}}<h2>Upplysningar</h2>
+<table><tbody>{{range .R.U}}<tr><td>{{.Row}}</td><td>{{.Label}}</td><td class="n">{{kronor .Kronor}}</td></tr>{{end}}</tbody></table>{{end}}
+<p class="signature">Ort och datum: ______________________________<br><br>
+Underskrift: ______________________________</p>
+<p class="muted noprint">Ett förenklat årsbokslut ska dateras och undertecknas av näringsidkaren. Skriv ut sidan med webbläsarens utskriftsfunktion.</p>
+{{end}}
+<p class="muted noprint">Raderna R12 och framåt (skattemässiga justeringar) fylls i direkt i deklarationen.</p>
+{{else}}<h1>NE-bilaga</h1><p class="muted">Företaget har inget räkenskapsår.</p>{{end}}
+{{template "foot"}}

@@ -119,6 +119,11 @@ var migrations = []string{
 	 );`,
 	// The company form as a SIE #FTYP code (AB, E, I, ...), '' if not set.
 	`ALTER TABLE company ADD COLUMN ftyp TEXT NOT NULL DEFAULT '';`,
+	// NE: an account's SRU code (NULL: the template's code or the NE default,
+	// '': none), and whether the company makes a simplified year-end
+	// (förenklat årsbokslut, K1); NULL: decided by the chart.
+	`ALTER TABLE account ADD COLUMN sru TEXT;
+	 ALTER TABLE company ADD COLUMN ne_simplified INTEGER;`,
 }
 
 func (s *Store) migrate() error {
@@ -289,9 +294,12 @@ func (s *Store) ImportSIE(ctx context.Context, doc *sie.Document) (int64, error)
 		if !used[a.Number] {
 			continue
 		}
-		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO account (company_id, number, name, type) VALUES (?,?,?,?)`,
-			companyID, a.Number, a.Name, accountType(a)); err != nil {
+		// The file's #SRU is kept on the account when the template has another.
+		if _, err := tx.ExecContext(ctx, `
+INSERT INTO account (company_id, number, name, type, sru)
+VALUES (?1, ?2, ?3, ?4, CASE WHEN ?5 = '' OR ?5 = COALESCE((SELECT sru FROM template_account WHERE template_id = ?6 AND number = ?2), '')
+                             THEN NULL ELSE ?5 END)`,
+			companyID, a.Number, a.Name, accountType(a), strings.TrimSpace(a.SRU), tplID); err != nil {
 			return 0, fmt.Errorf("account %s: %w", a.Number, err)
 		}
 	}

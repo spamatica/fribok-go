@@ -41,26 +41,23 @@ Still open: handelsbolag and kommanditbolag, where the result has to be
 divided between the partners (2019, 2029 …). Today the user books that
 division by hand and enters the accounts.
 
-### 2. NE-bilaga for an enskild firma (moderate)
-The income tax return of an enskild firma needs the NE appendix: the totals
-of the income statement and balance sheet per NE field (R1–R48, B1–B16). The
-chart templates already store SRU codes (`template_account.sru`), so this
-needs:
-- a page that sums the year per SRU code, laid out like the NE form;
-- an SRU file export (`INFO.SRU` and `BLANKETTER.SRU`) that can be uploaded
-  to Skatteverket;
-- an editable SRU code per account, like the VAT box (see
-  `SetAccountVATBox` in `internal/ledger/vat.go` for the pattern).
+### 2. NE-bilaga for an enskild firma (mostly done)
+Done: the NE page (`/c/{id}/ne`), an NE row per account (stored as the SRU
+code), and SIE `#SRU` import and export. See the NE section in `README.md`
+and `internal/ledger/ne.go`. The mapping follows BAS's two tables, which
+were fetched from bas.se as PDFs: `NE_K1-201002.pdf` (simplified year-end)
+and `NE_EJ_K1-Intervall-231002.pdf` (ordinary year-end). Check for newer
+versions on bas.se now and then.
 
-Also missing for parity: the Go SIE parser skips `#SRU` on import and the
-export doesn't write it (`internal/sie/sie.go:254`). The Java version does
-both (`SIEEntrySRU.java`).
+Still open: the SRU upload file (`INFO.SRU` and `BLANKETTER.SRU`, described
+in Skatteverket's SKV 269). It was left out because the form block names
+change every year and couldn't be checked here. Most people type the NE
+amounts into Skatteverket's e-service instead.
 
-### 3. Simplified year-end accounts (förenklat årsbokslut, K1)
-An enskild firma with a turnover under 3 million kronor may close with
-simplified year-end accounts. The layout is close to the NE fields, so it
-can probably share the page from item 2. The Java version has
-`SSSimpleStatementPrinter.java`, which can serve as a reference.
+### 3. Simplified year-end accounts (done)
+The NE page doubles as the simplified year-end accounts (förenklat
+årsbokslut) when that is chosen on the page. It is the default on the K1
+charts, and the page then has the U1–U4 disclosures and a signature line.
 
 ### 4. Backup
 All data is one SQLite file (`fribok.db`), and it has to be kept for seven
@@ -79,8 +76,8 @@ except as an ordinary voucher. The Java version has
 `gui/accountingyear/SSStartingAmountFrame.java`. A form that writes the
 opening balances of a year that has no previous year would cover it.
 
-With item 1 done, the program is usable for a förening. After items 1–3 it is
-usable for an enskild firma.
+With items 1–3 done, the program is usable for a förening and for an
+enskild firma (the NE amounts are typed into Skatteverket's e-service).
 
 ## Part 2: other open items in the bookkeeping part
 These are also listed under "Not done yet" in `README.md`.

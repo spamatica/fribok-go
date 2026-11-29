@@ -61,6 +61,33 @@ with the accounts behind each box. Box 49 is the output VAT boxes minus box 48.
   corrections, and vouchers shaped like one (a settlement account such as
   2650 or 1650 with only VAT and rounding accounts), as in imported books.
 
+## NE appendix and simplified year-end (enskild firma)
+`/c/{id}/ne` (in the top bar for an enskild firma) shows the NE appendix of
+the income tax return for a fiscal year: balance sheet B1–B16 and income
+statement R1–R11 in whole kronor, with each row's SRU code and the accounts
+behind it. For a simplified year-end (förenklat årsbokslut, K1) the same page
+is the year-end accounts, with disclosures U1–U4 and a signature line for
+printing.
+
+- Accounts are mapped by BAS's two tables (bas.se, 2023): the interval
+  table for an ordinary year-end, and the K1 table for a simplified one (tax
+  liabilities on B14, all of 20xx in equity, grants VAT-exempt). The
+  simplified one is the default on the K1 charts and can be switched on the
+  page. See `internal/ledger/ne.go`.
+- Where BAS leaves a choice, the page asks for a check: 30xx–37xx and 39xx
+  go to R1 or R2 by the account's VAT box (05–08 taxed, 35–42 exempt; R1
+  without a box), and some write-downs to R9 or R10. Financial accounts such
+  as 833x go to R4 or R8 by whether the balance is an income or a cost.
+- An account's row can be set on the account page. It is stored as the SRU
+  code, read from and written to SIE (`#SRU`); for an enskild firma the
+  export also writes the default codes. Old BAS95/96 charts get no defaults.
+- The result not yet booked against equity is included in B10, so the page
+  works before the year is closed. The page warns when accounts with a
+  balance have no row, or when the two sides of the balance sheet differ.
+- Not done: the SRU upload file for Skatteverket (`INFO.SRU`,
+  `BLANKETTER.SRU`). The tax adjustments R12 onwards are filled in directly
+  in the return.
+
 ## Voucher form keyboard
 Focus starts in the date field. Enter moves to the next field (Ctrl+Enter
 books). In an account field, Enter also fills in the amount that balances the
@@ -112,18 +139,20 @@ The ledger and web tests import any `*.se` file placed in `../test_files/`
 closing balances against the file's own `#UB`/`#RES` records.
 
 ## Pages
-Companies (create new from a template, or import SIE; company form), chart templates, chart
-of accounts (enable/disable from the template, custom accounts, rename, VAT
-box), vouchers (enter, correct), general ledger, trial balance, income
-statement and balance sheet (both with the previous year alongside), VAT
-report and settlement, year-end closing, period locks and SIE export.
+Companies (create new from a template, or import SIE; company form), chart
+templates, chart of accounts (enable/disable from the template, custom
+accounts, rename, VAT box, NE row), vouchers (enter, correct), general
+ledger, trial balance, income statement and balance sheet (both with the
+previous year alongside), VAT report and settlement, NE appendix and
+simplified year-end, year-end closing, period locks and SIE export.
 
 Years that are known only from imported closing balances (`#UB`/`#RES` of a
 year without vouchers in the file) are shown in the reports and re-exported,
 but cannot be posted to or closed.
 
 ## Not done yet
-Journal report, a VAT upload file for Skatteverket (eSKD XML), a VAT control
+Journal report, a VAT upload file for Skatteverket (eSKD XML), an SRU upload
+file for the NE appendix, a VAT control
 report (output VAT against the sales in boxes 05–08, VAT accounts without a
 box), copying the enabled set from another company, merging a second SIE file
 into an existing company, SIE dimensions/objects, authentication, PDF output

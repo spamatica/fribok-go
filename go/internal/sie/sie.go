@@ -45,6 +45,7 @@ type Account struct {
 	Number string
 	Name   string
 	Type   string // T, S, K, I from #KTYP, or empty
+	SRU    string // tax return field code from #SRU, or empty
 }
 
 type Balance struct {
@@ -213,6 +214,15 @@ func Parse(r io.Reader) (*Document, error) {
 				return nil, err
 			}
 			doc.Accounts = append(doc.Accounts, Account{Number: args[0], Name: args[1]})
+		case "#SRU":
+			if err := need(2); err != nil {
+				return nil, err
+			}
+			for i := range doc.Accounts {
+				if doc.Accounts[i].Number == args[0] {
+					doc.Accounts[i].SRU = args[1]
+				}
+			}
 		case "#KTYP":
 			if err := need(2); err != nil {
 				return nil, err
@@ -257,7 +267,7 @@ func Parse(r io.Reader) (*Document, error) {
 				cur.Text = args[3]
 			}
 		default:
-			// #FLAGGA, #FORMAT, #GEN, #ADRESS, #DIM, #OBJEKT, #SRU, #KSUMMA ...
+			// #FLAGGA, #FORMAT, #GEN, #ADRESS, #DIM, #OBJEKT, #KSUMMA ...
 		}
 	}
 	if cur != nil || inBlock {

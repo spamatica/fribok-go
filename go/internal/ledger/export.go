@@ -29,9 +29,13 @@ func (s *Store) Export(ctx context.Context, companyID int64) (*sie.Document, err
 	if err != nil {
 		return nil, err
 	}
+	srus, err := accountSRUs(ctx, s.db, companyID, c.Type)
+	if err != nil {
+		return nil, err
+	}
 	isBalance := map[string]bool{}
 	for _, a := range accounts {
-		doc.Accounts = append(doc.Accounts, sie.Account{Number: a.Number, Name: a.Name, Type: a.Type})
+		doc.Accounts = append(doc.Accounts, sie.Account{Number: a.Number, Name: a.Name, Type: a.Type, SRU: srus[a.Number]})
 		isBalance[a.Number] = a.Type == "T" || a.Type == "S"
 	}
 	years, err := s.Years(ctx, companyID)

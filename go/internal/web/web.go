@@ -81,6 +81,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /c/{id}/balance", s.statement("balance", report.BalanceSheet))
 	mux.HandleFunc("GET /c/{id}/vat", s.vat)
 	mux.HandleFunc("POST /c/{id}/vat/settle", s.settleVAT)
+	mux.HandleFunc("GET /c/{id}/ne", s.ne)
+	mux.HandleFunc("POST /c/{id}/ne/simplified", s.setNESimplified)
 	mux.HandleFunc("GET /c/{id}/export.se", s.exportSIE)
 	mux.HandleFunc("GET /c/{id}/vouchers/new", s.newVoucherForm)
 	mux.HandleFunc("POST /c/{id}/vouchers", s.createVoucher)
@@ -112,7 +114,7 @@ func withPath(next http.Handler) http.Handler {
 
 // sectionOf names the part of the app a request path belongs to, as used by
 // the top bar: "accounts", "vouchers", "ledger", "trial", "income",
-// "balance" and "vat" for those pages of a company, "" for the company's overview (and
+// "balance", "vat" and "ne" for those pages of a company, "" for the company's overview (and
 // the pages reached from it), and "home" or "templates" outside companies.
 func sectionOf(path string) string {
 	parts := strings.Split(strings.Trim(path, "/"), "/")
@@ -121,7 +123,7 @@ func sectionOf(path string) string {
 			return ""
 		}
 		switch parts[2] {
-		case "accounts", "vouchers", "ledger", "trial", "income", "balance", "vat":
+		case "accounts", "vouchers", "ledger", "trial", "income", "balance", "vat", "ne":
 			return parts[2]
 		case "deleted": // the log of deleted vouchers
 			return "vouchers"

@@ -49,6 +49,11 @@ func Write(w io.Writer, doc *Document, gen time.Time) error {
 			p("#KTYP %s %s", a.Number, a.Type)
 		}
 	}
+	for _, a := range doc.Accounts {
+		if a.SRU != "" {
+			p("#SRU %s %s", a.Number, a.SRU)
+		}
+	}
 	p("")
 	for _, set := range []struct {
 		label string

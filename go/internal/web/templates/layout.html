@@ -40,6 +40,7 @@
     <a href="/c/{{.Company.ID}}/income"{{if active "income"}} aria-current="page"{{end}}>Resultaträkning</a>
     <a href="/c/{{.Company.ID}}/balance"{{if active "balance"}} aria-current="page"{{end}}>Balansräkning</a>
     <a href="/c/{{.Company.ID}}/vat"{{if active "vat"}} aria-current="page"{{end}}>Moms</a>
+    {{if eq .Company.Type "E"}}<a href="/c/{{.Company.ID}}/ne"{{if active "ne"}} aria-current="page"{{end}}>NE</a>{{end}}
   </nav>
 </header>
 <main>

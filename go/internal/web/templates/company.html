@@ -15,6 +15,7 @@
     <a href="/c/{{$.Company.ID}}/income?year={{.ID}}">resultaträkning</a>
     <a href="/c/{{$.Company.ID}}/balance?year={{.ID}}">balansräkning</a>
     <a href="/c/{{$.Company.ID}}/vat?year={{.ID}}">moms</a>
+    {{if eq $.Company.Type "E"}}<a href="/c/{{$.Company.ID}}/ne?year={{.ID}}">NE-bilaga</a>{{end}}
     {{if lt .LockedUntil .End}}<a href="/c/{{$.Company.ID}}/close?year={{.ID}}">avsluta året</a>{{end}}
   </td>
 </tr>{{end}}
