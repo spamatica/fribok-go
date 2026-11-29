@@ -37,6 +37,7 @@ func New(store *ledger.Store) *Server {
 	funcs := template.FuncMap{
 		"kr":  func(o money.Ore) string { return o.Format() },
 		"neg": func(o money.Ore) money.Ore { return -o },
+		"sub": func(a, b money.Ore) money.Ore { return a - b },
 		// The company forms offered in forms, and the name of one.
 		"companyTypes":     func() []ledger.CompanyType { return ledger.CompanyTypes },
 		"companyTypeLabel": ledger.CompanyTypeLabel,
@@ -47,6 +48,13 @@ func New(store *ledger.Store) *Server {
 				m[kv[i].(string)] = kv[i+1]
 			}
 			return m
+		},
+		// pct is a as a whole percentage of b, e.g. "112 %", or "" when b is zero.
+		"pct": func(a, b money.Ore) string {
+			if b == 0 {
+				return ""
+			}
+			return fmt.Sprintf("%.0f %%", 100*float64(a)/float64(b))
 		},
 		// kronor formats whole kronor, e.g. "1 234".
 		"kronor": func(k int64) string { f := money.Ore(k * 100).Format(); return f[:len(f)-3] },
@@ -85,6 +93,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /c/{id}/ne/simplified", s.setNESimplified)
 	mux.HandleFunc("GET /backup", s.backup)
 	mux.HandleFunc("GET /c/{id}/opening", s.opening)
+	mux.HandleFunc("GET /c/{id}/budget", s.budget)
+	mux.HandleFunc("POST /c/{id}/budget", s.saveBudget)
 	mux.HandleFunc("POST /c/{id}/opening", s.saveOpening)
 	mux.HandleFunc("GET /c/{id}/export.se", s.exportSIE)
 	mux.HandleFunc("GET /c/{id}/vouchers/new", s.newVoucherForm)
@@ -117,8 +127,9 @@ func withPath(next http.Handler) http.Handler {
 
 // sectionOf names the part of the app a request path belongs to, as used by
 // the top bar: "accounts", "vouchers", "ledger", "trial", "income",
-// "balance", "vat" and "ne" for those pages of a company, "" for the company's overview (and
-// the pages reached from it), and "home" or "templates" outside companies.
+// "balance", "vat" and "ne" for those pages of a company (the budget counts
+// as "income"), "" for the company's overview (and the pages reached from
+// it), and "home" or "templates" outside companies.
 func sectionOf(path string) string {
 	parts := strings.Split(strings.Trim(path, "/"), "/")
 	if parts[0] == "c" {
@@ -128,6 +139,8 @@ func sectionOf(path string) string {
 		switch parts[2] {
 		case "accounts", "vouchers", "ledger", "trial", "income", "balance", "vat", "ne":
 			return parts[2]
+		case "budget": // reached from the income statement
+			return "income"
 		case "deleted": // the log of deleted vouchers
 			return "vouchers"
 		}
@@ -328,7 +341,28 @@ func (s *Server) statement(path string, build func(cur, prev []ledger.TrialRow) 
 				}
 			}
 		}
-		s.render(w, "statement.html", map[string]any{"P": p, "S": build(rows, prevRows), "Prev": prev, "Path": path})
+		st := build(rows, prevRows)
+		if path == "income" {
+			// The year's budget, if it has one, as an extra column.
+			bud, err := s.store.BudgetTotals(r.Context(), p.Year.ID)
+			if err != nil {
+				s.fail(w, err)
+				return
+			}
+			if len(bud) > 0 {
+				accts, err := s.store.Accounts(r.Context(), p.Company.ID)
+				if err != nil {
+					s.fail(w, err)
+					return
+				}
+				names := map[string]string{}
+				for _, a := range accts {
+					names[a.Number] = a.Name
+				}
+				st = report.IncomeStatementBudget(rows, prevRows, bud, names)
+			}
+		}
+		s.render(w, "statement.html", map[string]any{"P": p, "S": st, "Prev": prev, "Path": path})
 	}
 }
 

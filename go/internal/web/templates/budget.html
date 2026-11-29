@@ -1,0 +1,38 @@
+{{template "head" "Budget"}}
+{{template "nav" .P}}
+<h1>Budget</h1>
+{{template "yearpicker" .}}
+{{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+<p class="muted noprint">Ange budgeten för hela året per konto, intäkter och kostnader som positiva belopp. Den fördelas jämnt på årets {{.Plan.Months}} månader och visas som en egen kolumn i resultaträkningen. Lämna ett belopp tomt för att ta bort kontot ur budgeten.</p>
+{{if .Suggested}}<p class="notice noprint">Förslaget är föregående års utfall avrundat till hela kronor. Inget är sparat förrän du trycker Spara.</p>{{end}}
+<form method="post" action="/c/{{.P.Company.ID}}/budget?year={{.P.Year.ID}}">
+<datalist id="result-accounts">{{range .Accounts}}<option value="{{.Number}}">{{.Number}} {{.Name}}</option>{{end}}</datalist>
+<table>
+<thead><tr><th>Konto</th><th>Namn</th><th class="n">Budget</th><th class="n">Utfall {{.P.Year.Start}} – {{.P.Year.End}}</th>{{if .Plan.HasPrev}}<th class="n">Föregående år</th>{{end}}</tr></thead>
+{{define "budgetrows"}}
+{{range .Rows}}<tr>
+  <td>{{.Account}}<input type="hidden" name="account" value="{{.Account}}"></td><td>{{.Name}}</td>
+  <td class="n"><input name="amount" value="{{.Value}}" size="12" inputmode="decimal" autocomplete="off" aria-label="Budget {{.Account}}"></td>
+  <td class="n">{{kr .Actual}}</td>{{if $.HasPrev}}<td class="n">{{kr .Prev}}</td>{{end}}
+</tr>{{end}}
+{{end}}
+<tbody>
+<tr class="head"><td colspan="5">Intäkter</td></tr>
+{{template "budgetrows" (dict "Rows" .Income "HasPrev" .Plan.HasPrev)}}
+<tr class="sub"><td></td><td>Summa intäkter</td><td class="n">{{if .Plan.HasBudget}}{{kr .IncomeSum.Budget}}{{end}}</td><td class="n">{{kr .IncomeSum.Actual}}</td>{{if .Plan.HasPrev}}<td class="n">{{kr .IncomeSum.Prev}}</td>{{end}}</tr>
+<tr class="head"><td colspan="5">Kostnader</td></tr>
+{{template "budgetrows" (dict "Rows" .Costs "HasPrev" .Plan.HasPrev)}}
+<tr class="sub"><td></td><td>Summa kostnader</td><td class="n">{{if .Plan.HasBudget}}{{kr .CostSum.Budget}}{{end}}</td><td class="n">{{kr .CostSum.Actual}}</td>{{if .Plan.HasPrev}}<td class="n">{{kr .CostSum.Prev}}</td>{{end}}</tr>
+</tbody>
+<tbody class="noprint">
+<tr class="head"><td colspan="5">Lägg till konto</td></tr>
+{{range .New}}<tr>
+  <td><input name="new_account" value="{{.Account}}" size="6" maxlength="10" list="result-accounts" inputmode="numeric" autocomplete="off" aria-label="Konto"></td><td></td>
+  <td class="n"><input name="new_amount" value="{{.Value}}" size="12" inputmode="decimal" autocomplete="off" aria-label="Budget"></td><td></td>{{if $.Plan.HasPrev}}<td></td>{{end}}
+</tr>{{end}}
+</tbody>
+<tfoot><tr class="tot"><td></td><td>Resultat</td><td class="n">{{if .Plan.HasBudget}}{{kr .Result.Budget}}{{end}}</td><td class="n">{{kr .Result.Actual}}</td>{{if .Plan.HasPrev}}<td class="n">{{kr .Result.Prev}}</td>{{end}}</tr></tfoot>
+</table>
+<p class="noprint"><button class="primary">Spara</button> <a href="/c/{{.P.Company.ID}}/income?year={{.P.Year.ID}}">Resultaträkning med budget</a></p>
+</form>
+{{template "foot"}}

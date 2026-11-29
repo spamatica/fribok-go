@@ -108,3 +108,28 @@ func TestWriteEncodingAndEscaping(t *testing.T) {
 		t.Errorf("round trip: %+v", back)
 	}
 }
+
+func TestPeriodBudget(t *testing.T) {
+	src := sample + `#PBUDGET 0 202501 3999 {} -100.00
+#PBUDGET 0 202502 3999 {"1" "x"} -50.00
+#PBUDGET -1 202412 5410 {} 25.50 2
+`
+	d, err := Parse(strings.NewReader(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The budget per object is skipped.
+	if len(d.Budget) != 2 || d.Budget[0] != (PeriodBalance{0, "202501", "3999", -100_00}) || d.Budget[1].Amount != 25_50 {
+		t.Fatalf("budget = %+v", d.Budget)
+	}
+	if _, err := Parse(strings.NewReader(sample + "#PBUDGET 0 2025 3999 {} 1\n")); err == nil {
+		t.Errorf("bad period accepted")
+	}
+	var buf bytes.Buffer
+	if err := Write(&buf, d, time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC)); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(buf.String(), "#PBUDGET 0 202501 3999 {} -100.00\r\n#PBUDGET -1 202412 5410 {} 25.50\r\n") {
+		t.Errorf("written:\n%s", buf.String())
+	}
+}

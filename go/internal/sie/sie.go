@@ -29,9 +29,10 @@ type Document struct {
 	CompanyType string // #FTYP, e.g. AB, E (enskild näringsidkare), I (ideell förening)
 	Years       []Year
 	Accounts    []Account
-	IB          []Balance // opening balances
-	UB          []Balance // closing balances
-	Res         []Balance // results (for P&L accounts)
+	IB          []Balance       // opening balances
+	UB          []Balance       // closing balances
+	Res         []Balance       // results (for P&L accounts)
+	Budget      []PeriodBalance // #PBUDGET without objects
 	Vouchers    []Voucher
 }
 
@@ -50,6 +51,14 @@ type Account struct {
 
 type Balance struct {
 	YearIndex int
+	Account   string
+	Amount    money.Ore
+}
+
+// PeriodBalance is an amount for one account and month (#PBUDGET).
+type PeriodBalance struct {
+	YearIndex int
+	Period    string // YYYYMM
 	Account   string
 	Amount    money.Ore
 }
@@ -253,6 +262,27 @@ func Parse(r io.Reader) (*Document, error) {
 			default:
 				doc.Res = append(doc.Res, b)
 			}
+		case "#PBUDGET":
+			// #PBUDGET årsnr period konto {objekt} saldo [kvantitet]. Budgets
+			// per object (result unit, project) are skipped for now.
+			if err := need(5); err != nil {
+				return nil, err
+			}
+			if strings.TrimSpace(args[3]) != "" {
+				continue
+			}
+			idx, err := strconv.Atoi(args[0])
+			if err != nil {
+				return nil, fail("bad year index %q", args[0])
+			}
+			if len(args[1]) != 6 || !isDigits(args[1]) {
+				return nil, fail("bad period %q", args[1])
+			}
+			amt, err := money.Parse(args[4])
+			if err != nil {
+				return nil, fail("%v", err)
+			}
+			doc.Budget = append(doc.Budget, PeriodBalance{YearIndex: idx, Period: args[1], Account: args[2], Amount: amt})
 		case "#VER":
 			// #VER serie vernr verdatum vertext [regdatum] [sign]
 			if err := need(3); err != nil {
@@ -285,6 +315,15 @@ func decode(raw []byte) (string, error) {
 		return "", err
 	}
 	return string(out), nil
+}
+
+func isDigits(s string) bool {
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return s != ""
 }
 
 func hasHighBytes(b []byte) bool {

@@ -70,6 +70,20 @@ func Write(w io.Writer, doc *Document, gen time.Time) error {
 			p("%s %d %s %s", set.label, bal.YearIndex, bal.Account, bal.Amount)
 		}
 	}
+	budget := append([]PeriodBalance(nil), doc.Budget...)
+	sort.SliceStable(budget, func(i, j int) bool {
+		a, b := budget[i], budget[j]
+		if a.YearIndex != b.YearIndex {
+			return a.YearIndex > b.YearIndex
+		}
+		if a.Period != b.Period {
+			return a.Period < b.Period
+		}
+		return a.Account < b.Account
+	})
+	for _, b := range budget {
+		p("#PBUDGET %d %s %s {} %s", b.YearIndex, b.Period, b.Account, b.Amount)
+	}
 	p("")
 	for _, v := range doc.Vouchers {
 		p("#VER %s %s %s %s", q(v.Series), q(v.Number), compact(v.Date), q(v.Text))

@@ -124,6 +124,15 @@ var migrations = []string{
 	// (förenklat årsbokslut, K1); NULL: decided by the chart.
 	`ALTER TABLE account ADD COLUMN sru TEXT;
 	 ALTER TABLE company ADD COLUMN ne_simplified INTEGER;`,
+	// Budget per result account and month (period YYYYMM), debit positive
+	// like the balances (SIE #PBUDGET).
+	`CREATE TABLE budget (
+	    fiscal_year_id INTEGER NOT NULL REFERENCES fiscal_year(id) ON DELETE CASCADE,
+	    account        TEXT NOT NULL,
+	    period         TEXT NOT NULL,
+	    amount         INTEGER NOT NULL,
+	    PRIMARY KEY (fiscal_year_id, account, period)
+	 );`,
 }
 
 func (s *Store) migrate() error {
@@ -319,6 +328,22 @@ VALUES (?1, ?2, ?3, ?4, CASE WHEN ?5 = '' OR ?5 = COALESCE((SELECT sru FROM temp
 		}
 	}
 
+	for _, b := range doc.Budget {
+		id, ok := yearID[b.YearIndex]
+		if !ok {
+			return 0, fmt.Errorf("#PBUDGET refers to unknown year %d", b.YearIndex)
+		}
+		if !known[b.Account] {
+			return 0, fmt.Errorf("#PBUDGET refers to undefined account %s", b.Account)
+		}
+		if _, err := tx.ExecContext(ctx, `
+INSERT INTO budget (fiscal_year_id, account, period, amount) VALUES (?,?,?,?)
+ON CONFLICT (fiscal_year_id, account, period) DO UPDATE SET amount = amount + excluded.amount`,
+			id, b.Account, b.Period, int64(b.Amount)); err != nil {
+			return 0, fmt.Errorf("#PBUDGET %d %s: %w", b.YearIndex, b.Account, err)
+		}
+	}
+
 	for _, v := range doc.Vouchers {
 		label := fmt.Sprintf("voucher %s%s", v.Series, v.Number)
 		fy, ok := yearFor(doc.Years, v.Date)
@@ -395,6 +420,9 @@ func usedAccounts(doc *sie.Document) map[string]bool {
 		for _, b := range set {
 			used[b.Account] = true
 		}
+	}
+	for _, b := range doc.Budget {
+		used[b.Account] = true
 	}
 	return used
 }

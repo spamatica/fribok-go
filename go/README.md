@@ -133,6 +133,24 @@ tested through a JS engine in `picker_test.go`.
 - Schema changes go in `migrations` in `internal/ledger/ledger.go`
   (`schema.sql` is version 0 and is not edited).
 
+## Budget
+Each fiscal year can have a budget (`/c/{id}/budget`, "budget" on the
+company page or the link under the income statement): one amount per
+income or cost account for the whole year, typed with income and costs
+both positive. It is stored per month, spread evenly with the remaining öre
+in the last month, and saving the same yearly amount again keeps the
+monthly figures (an imported distribution, for instance). With no budget
+yet and a previous year present, the form suggests last year's actual
+figures rounded to whole kronor; nothing is saved until "Spara".
+
+When the year has a budget, the income statement gets three more columns:
+the budget, the difference (actual minus budget, so negative is worse than
+budgeted) and the actual amount as a percentage of the budget. The budget
+is exported and imported as SIE `#PBUDGET`; budgets per object (result unit
+or project) in an imported file are skipped. Monthly figures cannot be
+edited one by one, and the income statement covers the whole year, so
+there is no budget for part of a year yet.
+
 ## Opening balances
 A company's first year in Fribok can be given opening balances by hand
 (`/c/{id}/opening`, "ingående balanser" on the company page), for books that
@@ -161,10 +179,10 @@ Companies (create new from a template, or import SIE; company form), chart
 templates, chart of accounts (enable/disable from the template, custom
 accounts, rename, VAT box, NE row), vouchers (enter, correct), general
 ledger, trial balance, income statement and balance sheet (both with the
-previous year alongside), opening balances for the first year, VAT
-report and settlement, NE appendix and
-simplified year-end, year-end closing, period locks, SIE export and
-backup download.
+previous year alongside; the income statement also with the budget),
+budget, opening balances for the first year, VAT report and settlement, NE
+appendix and simplified year-end, year-end closing, period locks, SIE export
+and backup download.
 
 Years that are known only from imported closing balances (`#UB`/`#RES` of a
 year without vouchers in the file) are shown in the reports and re-exported,

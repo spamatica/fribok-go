@@ -79,6 +79,24 @@ func (s *Store) Export(ctx context.Context, companyID int64) (*sie.Document, err
 			}
 		}
 
+		bud, err := s.db.QueryContext(ctx,
+			`SELECT period, account, amount FROM budget WHERE fiscal_year_id=? AND amount <> 0 ORDER BY period, account`, y.ID)
+		if err != nil {
+			return nil, err
+		}
+		for bud.Next() {
+			b := sie.PeriodBalance{YearIndex: y.Index}
+			if err := bud.Scan(&b.Period, &b.Account, &b.Amount); err != nil {
+				bud.Close()
+				return nil, err
+			}
+			doc.Budget = append(doc.Budget, b)
+		}
+		bud.Close()
+		if err := bud.Err(); err != nil {
+			return nil, err
+		}
+
 		vs, err := s.Vouchers(ctx, y.ID)
 		if err != nil {
 			return nil, err

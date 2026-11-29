@@ -63,17 +63,19 @@ charts, and the page then has the U1–U4 disclosures and a signature line.
 "Ladda ner säkerhetskopia" on the start page downloads a copy of the whole
 database, written with `VACUUM INTO`. See "Backup" in `README.md`.
 
-### 5. Budget for a förening (nice to have)
-Many föreningar present a budget at the annual meeting and compare it with
-the result. A budget per account per year, plus a budget column on the
-income statement, covers most of this. The Java version has
-`gui/budget` and `SSBudgetPrinter.java`.
+### 5. Budget (done)
+A yearly budget per account, spread evenly over the months, with budget,
+difference and percentage columns on the income statement and SIE
+`#PBUDGET`. See "Budget" in `README.md`. Still open from the Java version:
+editing single months, the printed budget report per month
+(`SSBudgetPrinter`), and a budget for part of the year (which needs an
+income statement for a date range first).
 
 ### 6. Opening balances for the first year (done)
 `/c/{id}/opening` takes the opening balances of a company's first year until
 any part of it is locked. See "Opening balances" in `README.md`.
 
-With items 1–4 and 6 done, the program is usable for a förening and for an
+With items 1–6 done, the program is usable for a förening and for an
 enskild firma (the NE amounts are typed into Skatteverket's e-service).
 
 ## Part 2: other open items in the bookkeeping part
