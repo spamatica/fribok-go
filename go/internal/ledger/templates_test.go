@@ -19,6 +19,22 @@ func parse(t *testing.T, src string) *sie.Document {
 	return d
 }
 
+// ownTemplates returns the templates that are not built in.
+func ownTemplates(t *testing.T, s *Store) []TemplateInfo {
+	t.Helper()
+	all, err := s.Templates(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []TemplateInfo
+	for _, ti := range all {
+		if !ti.Builtin {
+			out = append(out, ti)
+		}
+	}
+	return out
+}
+
 func chartMap(t *testing.T, s *Store, cid int64) map[string]ChartRow {
 	t.Helper()
 	rows, err := s.Chart(context.Background(), cid)
@@ -52,7 +68,7 @@ func TestImportEnablesOnlyUsedAccounts(t *testing.T) {
 	if as, _ := s.Accounts(ctx, cid); len(as) != 2 {
 		t.Errorf("%d enabled accounts, want the 2 used", len(as))
 	}
-	ts, _ := s.Templates(ctx)
+	ts := ownTemplates(t, s)
 	if len(ts) != 1 || ts[0].Accounts != 3 || ts[0].Companies != 1 || ts[0].Name != "Importerad kontoplan: Förening" {
 		t.Errorf("templates = %+v", ts)
 	}
@@ -93,7 +109,7 @@ func TestSecondImportReusesTemplateAndKeepsCustomAccounts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ts, _ := s.Templates(ctx)
+	ts := ownTemplates(t, s)
 	if len(ts) != 1 || ts[0].Name != "EUBAS97" || ts[0].Companies != 2 || ts[0].Accounts != 3 {
 		t.Fatalf("templates = %+v", ts)
 	}
@@ -188,7 +204,7 @@ func TestImportTemplateAndDelete(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ts, _ := s.Templates(ctx)
+	ts := ownTemplates(t, s)
 	if len(ts) != 1 || ts[0].Name != "BAS2025" || ts[0].KPType != "BAS2025" || ts[0].Accounts != 2 || ts[0].Companies != 0 {
 		t.Fatalf("templates = %+v", ts)
 	}
@@ -230,7 +246,7 @@ func TestRealFileTemplate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ts, _ := s.Templates(ctx)
+	ts := ownTemplates(t, s)
 	if len(ts) != 1 || ts[0].Name != "EUBAS97" || ts[0].Accounts != 1213 {
 		t.Fatalf("templates = %+v", ts)
 	}

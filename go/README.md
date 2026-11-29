@@ -10,10 +10,10 @@ There is no authentication yet: keep it listening on localhost.
 
 ## Layout
 - `internal/money`  amounts as integer öre (debit positive, credit negative)
-- `internal/sie`    SIE 4 parser (CP437 or UTF-8)
-- `internal/sie`    also writes SIE 4 (CP437)
+- `internal/sie`    SIE 4 parser (CP437 or UTF-8) and writer (CP437)
 - `internal/ledger` SQLite schema and migrations, SIE import/export, chart
-  templates, trial balance, posting, correcting and locking vouchers
+  templates (built-in BAS charts in `charts/`), trial balance, posting,
+  correcting and locking vouchers
 - `internal/report` income statement and balance sheet (BAS number ranges)
 - `internal/web`    server-rendered pages (html/template), `static/` holds the
   stylesheet (light, dark and print) and the form scripts
@@ -24,6 +24,11 @@ list of accounts. A company enables the accounts it actually uses; only
 enabled accounts can be posted to and appear in reports and SIE export. An
 enabled account that is not in the template is a *custom* account.
 
+- Built-in templates are created on startup and cannot be deleted: BAS 2026,
+  BAS 2018 K1 and K1 Mini from <https://www.bas.se/kontoplaner/>, and the old
+  charts the Java version shipped with (BAS96, Bas2006, Bas2007 K1, with their
+  VAT and SRU codes). New companies get BAS 2026 preselected. See
+  `internal/ledger/charts/README.md`.
 - A SIE import turns the file's `#KONTO` list into a template (named after
   `#KPTYP`, reused if it exists) and enables only the accounts the file uses
   (postings or `#IB`/`#UB`/`#RES`).
@@ -86,7 +91,6 @@ year without vouchers in the file) are shown in the reports and re-exported,
 but cannot be posted to or closed.
 
 ## Not done yet
-Journal report, VAT report, a BAS template to start from (import one from a
-SIE file for now), copying the enabled set from another company, merging a second SIE file into an existing
-company, SIE dimensions/objects, authentication, PDF output (use the
-browser's print function for now).
+Journal report, VAT report, copying the enabled set from another company,
+merging a second SIE file into an existing company, SIE dimensions/objects,
+authentication, PDF output (use the browser's print function for now).

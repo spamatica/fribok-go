@@ -2,11 +2,13 @@ package web
 
 import (
 	"bytes"
+	"context"
 	"io"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -26,9 +28,26 @@ const smallSIE = `#FNAMN "Förening"
 `
 
 type client struct {
-	t    *testing.T
-	base string
-	c    *http.Client
+	t     *testing.T
+	base  string
+	c     *http.Client
+	store *ledger.Store
+}
+
+// templateID returns the id of the template with the given name, as a form value.
+func (c *client) templateID(name string) string {
+	c.t.Helper()
+	ts, err := c.store.Templates(context.Background())
+	if err != nil {
+		c.t.Fatal(err)
+	}
+	for _, t := range ts {
+		if t.Name == name {
+			return strconv.FormatInt(t.ID, 10)
+		}
+	}
+	c.t.Fatalf("no template %q", name)
+	return ""
 }
 
 func newClient(t *testing.T) *client {
@@ -40,7 +59,7 @@ func newClient(t *testing.T) *client {
 	t.Cleanup(func() { store.Close() })
 	ts := httptest.NewServer(New(store).Handler())
 	t.Cleanup(ts.Close)
-	return &client{t: t, base: ts.URL, c: &http.Client{
+	return &client{t: t, base: ts.URL, store: store, c: &http.Client{
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 }
 
@@ -269,14 +288,18 @@ func TestTemplatesChartAndCompanies(t *testing.T) {
 	}
 
 	// The new company form offers the template.
+	tpl := c.templateID("Importerad kontoplan: Förening")
+	if _, b := c.get("/"); !strings.Contains(b, `<option value="`+c.templateID("BAS 2026")+`" selected>BAS 2026 (1282 konton)`) {
+		t.Errorf("BAS 2026 not preselected:\n%s", b)
+	}
 	if code, b := c.get("/"); code != 200 || !strings.Contains(b, `action="/companies"`) || !strings.Contains(b, "Importerad kontoplan: Förening (3 konton)") {
 		t.Fatalf("index: %d", code)
 	}
-	code, b, _ = c.post("/companies", url.Values{"name": {"Ny"}, "orgnr": {"1-2"}, "start": {"2026-12-31"}, "end": {"2026-01-01"}, "template": {"1"}}, nil)
+	code, b, _ = c.post("/companies", url.Values{"name": {"Ny"}, "orgnr": {"1-2"}, "start": {"2026-12-31"}, "end": {"2026-01-01"}, "template": {tpl}}, nil)
 	if code != 422 || !strings.Contains(b, "före dess start") || !strings.Contains(b, `value="Ny"`) {
 		t.Errorf("bad company: %d", code)
 	}
-	code, _, h := c.post("/companies", url.Values{"name": {"Ny förening"}, "orgnr": {"802000-1"}, "start": {"2026-01-01"}, "end": {"2026-12-31"}, "template": {"1"}, "enable": {"none"}}, nil)
+	code, _, h := c.post("/companies", url.Values{"name": {"Ny förening"}, "orgnr": {"802000-1"}, "start": {"2026-01-01"}, "end": {"2026-12-31"}, "template": {tpl}, "enable": {"none"}}, nil)
 	if code != http.StatusSeeOther || h.Get("Location") != "/c/2/" {
 		t.Fatalf("create company: %d %q", code, h.Get("Location"))
 	}
@@ -366,10 +389,13 @@ func TestTemplatesChartAndCompanies(t *testing.T) {
 	if code, b := upload("Trasig", "not sie"); code != 422 || !strings.Contains(b, "kunde inte läsas") {
 		t.Errorf("broken file: %d", code)
 	}
-	if code, b, _ := c.post("/templates/1/delete", url.Values{}, nil); code != 422 || !strings.Contains(b, "används av 2 företag") {
+	if code, b, _ := c.post("/templates/"+tpl+"/delete", url.Values{}, nil); code != 422 || !strings.Contains(b, "används av 2 företag") {
 		t.Errorf("delete used template: %d %s", code, b)
 	}
-	if code, _, _ := c.post("/templates/2/delete", url.Values{}, nil); code != http.StatusSeeOther {
+	if code, b, _ := c.post("/templates/"+c.templateID("BAS 2026")+"/delete", url.Values{}, nil); code != 422 || !strings.Contains(b, "Inbyggda mallar") {
+		t.Errorf("delete built-in template: %d %s", code, b)
+	}
+	if code, _, _ := c.post("/templates/"+c.templateID("BAS 2025")+"/delete", url.Values{}, nil); code != http.StatusSeeOther {
 		t.Errorf("delete unused template: %d", code)
 	}
 }

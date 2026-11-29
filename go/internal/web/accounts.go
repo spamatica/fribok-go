@@ -25,6 +25,8 @@ type companyForm struct {
 	Name, OrgNr, Start, End string
 	TemplateID              int64
 	EnableAll               bool
+	// NewForm: a blank form, where the newest built-in template is preselected.
+	NewForm bool
 }
 
 func (s *Server) showIndex(w http.ResponseWriter, r *http.Request, f companyForm, errMsg string, status int) {
@@ -38,13 +40,16 @@ func (s *Server) showIndex(w http.ResponseWriter, r *http.Request, f companyForm
 		s.fail(w, err)
 		return
 	}
+	if f.NewForm && len(ts) > 0 && ts[0].Builtin {
+		f.TemplateID = ts[0].ID
+	}
 	w.WriteHeader(status)
 	s.render(w, "index.html", map[string]any{"Companies": cs, "Templates": ts, "Error": errMsg, "Form": f})
 }
 
 func defaultCompanyForm() companyForm {
 	y := time.Now().Year()
-	return companyForm{Start: fmt.Sprintf("%d-01-01", y), End: fmt.Sprintf("%d-12-31", y)}
+	return companyForm{Start: fmt.Sprintf("%d-01-01", y), End: fmt.Sprintf("%d-12-31", y), NewForm: true}
 }
 
 func (s *Server) createCompany(w http.ResponseWriter, r *http.Request) {

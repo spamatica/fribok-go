@@ -1,0 +1,43 @@
+# namn	BAS 2018 K1 Mini
+# typ	EUBAS97
+# källa	https://www.bas.se/wp-content/uploads/2017/06/Kontoplan_K1_Mini_2018.xls
+# konto	namn	momskod	sru
+1000	Immateriella anläggningstillgångar		
+1110	Byggnader		
+1130	Mark		
+1150	Markanläggningar		
+1220	Maskiner och inventarier		
+1300	Andelar		
+1400	Lager		
+1500	Kundfordringar		
+1600	Övriga fordringar		
+1920	PlusGiro		
+2010	Eget kapital, delägare 1		
+2050	Avsättning till expansionsfond		
+2060	Ersättningsfond		
+2070	Insatsemissioner, avbetalningsplan på skog, skogskonto, upphovsmannakonto		
+2080	Periodiseringsfonder		
+2330	Checkräkningskredit		
+2390	Övriga låneskulder		
+2440	Leverantörsskulder		
+2610	Utgående moms, 25 %		
+2620	Utgående moms, 12 %		
+2630	Utgående moms, 6 %		
+2640	Ingående moms		
+2650	Redovisningskonto för moms		
+2900	Övriga skulder		
+3000	Försäljning och utfört arbete samt övriga momspliktiga intäkter		
+3100	Momsfria intäkter		
+3200	Bil- och bostadsförmån m.m.		
+3700	Lämnade rabatter, bonus etc.		
+3900	Övriga rörelseintäkter		
+4000	Varor		
+6900	Övriga kostnader		
+7000	Löner till anställda		
+7700	Nedskrivningar		
+7810	Avskrivningar på immateriella anläggningstillgångar		
+7820	Avskrivningar på byggnader och markanläggningar		
+7830	Avskrivningar på maskiner och inventarier		
+7980	Ersättningsfonder		
+8310	Ränteintäkter och utdelningar		
+8410	Räntekostnader för skulder		

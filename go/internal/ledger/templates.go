@@ -22,7 +22,8 @@ type TemplateInfo struct {
 	Name      string
 	KPType    string // the #KPTYP of the source, e.g. EUBAS97
 	Accounts  int
-	Companies int // companies using the template
+	Companies int  // companies using the template
+	Builtin   bool // shipped with the program; cannot be deleted
 }
 
 // ChartRow is one row of a company's chart: an account of its template, or a
@@ -87,13 +88,15 @@ func (s *Store) ImportTemplate(ctx context.Context, name string, doc *sie.Docume
 	return id, tx.Commit()
 }
 
-// Templates lists the templates by name.
+// Templates lists the built-in templates (newest first) and then the others
+// by name.
 func (s *Store) Templates(ctx context.Context) ([]TemplateInfo, error) {
 	rows, err := s.db.QueryContext(ctx, `
 SELECT t.id, t.name, t.kp_type,
        (SELECT COUNT(*) FROM template_account a WHERE a.template_id = t.id),
-       (SELECT COUNT(*) FROM company c WHERE c.template_id = t.id)
-  FROM chart_template t ORDER BY t.name`)
+       (SELECT COUNT(*) FROM company c WHERE c.template_id = t.id),
+       t.builtin > 0
+  FROM chart_template t ORDER BY t.builtin = 0, t.builtin, t.name`)
 	if err != nil {
 		return nil, err
 	}
@@ -101,7 +104,7 @@ SELECT t.id, t.name, t.kp_type,
 	var out []TemplateInfo
 	for rows.Next() {
 		var t TemplateInfo
-		if err := rows.Scan(&t.ID, &t.Name, &t.KPType, &t.Accounts, &t.Companies); err != nil {
+		if err := rows.Scan(&t.ID, &t.Name, &t.KPType, &t.Accounts, &t.Companies, &t.Builtin); err != nil {
 			return nil, err
 		}
 		out = append(out, t)
@@ -109,8 +112,13 @@ SELECT t.id, t.name, t.kp_type,
 	return out, rows.Err()
 }
 
-// DeleteTemplate removes a template that no company uses.
+// DeleteTemplate removes a template that no company uses. Built-in templates
+// cannot be removed.
 func (s *Store) DeleteTemplate(ctx context.Context, id int64) error {
+	var builtin bool
+	if err := s.db.QueryRowContext(ctx, `SELECT builtin > 0 FROM chart_template WHERE id=?`, id).Scan(&builtin); err == nil && builtin {
+		return invalid("Inbyggda mallar kan inte tas bort")
+	}
 	var n int
 	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM company WHERE template_id=?`, id).Scan(&n); err != nil {
 		return err

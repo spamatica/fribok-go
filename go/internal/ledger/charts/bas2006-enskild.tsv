@@ -1,0 +1,732 @@
+# namn	Bas2006(07)-Enskild näringsidkare
+# typ	EUBAS97
+# källa	Fribok (Java), src/main/resources/account/default/Bas2006(07)-Enskild näringsidkare.xls
+# konto	namn	momskod	sru
+1010	Balanserade utgifter		234
+1011	Balanserade utgifter för FOU		234
+1012	Balanserade utgifter för programvaror		234
+1019	Ack avskr på balanserade utgifter		234
+1020	Koncessioner m.m		234
+1029	Ack avskr på koncessioner m.m.		234
+1030	Patent		234
+1039	Ack avskr på patent		234
+1040	Licenser		234
+1049	Ack avskr på licenser		234
+1050	Varumärken		234
+1059	Ack avskr på varumärken		234
+1060	Hyresrätter		234
+1069	Ack avskr på hyresrätter		234
+1080	Pågående projekt		234
+1081	Påg proj för imm anl tillgångar		234
+1088	Förskott för imm anl tillgångar		234
+1090	Övriga imm anläggningstillg		234
+1099	Ack avskr på övriga imm anl tillgångar		234
+1110	Byggnader		237
+1111	Byggnader på egen mark		237
+1112	Byggnader på annans mark		237
+1118	Ack nedskr på byggnader		237
+1119	Ack avskr på byggnader		237
+1130	Mark		235
+1140	Tomter/obebyggda markområden		235
+1150	Markanläggningar		237
+1158	Ack nedskr på markanläggningar		237
+1159	Ack avskr på markanläggningar		237
+1180	Påg nyanlägg. och försk för byggn/mark		237
+1181	Påg ny-, till- och ombyggnad		237
+1188	Förskott för byggnader och mark		237
+1190	Övriga byggnader och mark		237
+1191	Övriga byggnader		237
+1193	Övrig mark		237
+1198	Ack nedskr på övr byggnader		237
+1199	Ack avskr på övr byggnader		237
+1200	Maskiner och inventarier		236
+1208	Ack nedskr på maskiner och inv		236
+1209	Ack avskr på maskiner och inv		236
+1210	Maskiner och andra tekn anläggn		236
+1211	Maskiner		236
+1213	Andra tekniska anläggningar		236
+1218	Ack nedskr på maskin/tekn anläggn		236
+1219	Ack avskr på maskin/tekn anläggn		236
+1220	Inventarier och verktyg		236
+1221	Inventarier		236
+1222	Byggnadsinventarier		236
+1223	Markinventarier		236
+1225	Verktyg		236
+1228	Ack nedskr på inv och verktyg		236
+1229	Ack avskr på inv och verktyg		236
+1230	Installationer		236
+1231	Installationer på egen fastighet		236
+1232	Installationer på annan fastighet		236
+1233	Förbättringsutgifter på annans fast		236
+1238	Ack nedskr på installationer		236
+1239	Ack avskr på installationer		236
+1240	Bilar och andra transportmedel		236
+1241	Personbilar		236
+1242	Lastbilar		236
+1243	Truckar		236
+1244	Arbetsmaskiner		236
+1245	Traktorer		236
+1246	Motorcyklar, mopeder och skotrar		236
+1247	Båtar, flygplan och helikoptrar		236
+1248	Ack nedskr på bilar/transportm		236
+1249	Ack avskr på bilar/transportm		236
+1250	Datorer		236
+1251	Datorer, företaget		236
+1257	Datorer, personal		236
+1258	Ack nedskr på datorer		236
+1259	Ack avskr på datorer		236
+1260	Leasingavtal		236
+1269	Ack avskr på leasingavtal		236
+1280	Påg nyanläggn/förskott maskin/inv		236
+1281	Påg nyanläggn, maskiner/inventarier		236
+1288	Förskott för maskiner och inventarier		236
+1290	Övriga maskiner och inventarier		236
+1291	Konst och liknande tillgångar		235
+1292	Inventarier i annans fastighet		236
+1298	Ack nedskr på övr maskiner/inv		236
+1299	Ack avskr på övr maskiner/inv		236
+1350	Andelar/värdepapper i andra företag		233
+1351	Andelar i börsnoterade ftg		233
+1352	Andra andelar		233
+1353	Andelar i bostadsrättsföreningar		233
+1354	Obligationer		233
+1356	Insatsemission ek för, övriga ftg		233
+1358	Ack nedskr av andra andelar/värdepapper		233
+1360	Övriga finansiella instrument		233
+1368	Ack nedskr av övr fin instrument		233
+1370	Uppskjuten skattefordran		233
+1380	Andra långfristiga fordringar		233
+1381	Långfristiga reversfordringar		233
+1382	Långfristiga fordringar hos anställda		233
+1383	Lämnade depositioner, långfristiga		233
+1384	Lån till närstående, långristig del		233
+1385	Värde av kapitalförsäkring		233
+1386	Förutbet leasingavgifter, långfr del		233
+1387	Långfristiga kontraktsfordringar		233
+1388	Övriga långfristiga fordringar		233
+1389	Ack nedskr av andra långfr fordr		233
+1390	Ack nedskr av värdepapper/långfr fordr		233
+1400	Lager		219
+1401	Inneliggande lager		219
+1402	Varor på väg		219
+1403	Konsignationslager		219
+1404	Lager av värdepapper		219
+1409	Förändring av lager		219
+1410	Lager av råvaror		219
+1419	Förändring av lager av råvaror		219
+1420	Lager av tillsatsmaterial och förnödn		219
+1429	Förändring lager av tillsatsm/förnödn		219
+1430	Lager av halvfabrikat		219
+1431	Lager av köpta halvfabrikat		219
+1432	Lager av egentillv halvfabrikat		219
+1439	Förändring lager av halvfabrikat		219
+1440	Produkter i arbete		219
+1449	Förändring av produkter i arbete		219
+1450	Lager av färdiga varor		219
+1459	Förändring lager av färdiga varor		219
+1460	Lager av handelsvaror		219
+1469	Förändring lager av handelsvaror		219
+1470	Pågående arbeten		219
+1471	Pågående arbeten, nedlagda kostn		219
+1472	Exploateringsfastigheter		219
+1478	Pågående arbeten, fakturering		219
+1479	Förändring av pågående arbeten		219
+1480	Förskott för varor och tjänster		219
+1481	Remburser		219
+1489	Övriga förskott till leverantörer		219
+1490	Förändring av lager/PIA/påg arbeten		219
+1510	Kundfordringar		204
+1511	Kundfordringar		204
+1512	Belånade kundfordringar		204
+1515	Osäkra kundfordringar		204
+1516	Tvistiga kundfordringar		204
+1518	Ej reskontraförda kundfordringar		204
+1519	Nedskrivning av kundfordringar		204
+1520	Växelfordringar		204
+1525	Osäkra växelfordringar		204
+1529	Nedskr av växelfordringar		204
+1530	Kontraktsfordringar		204
+1531	Kontraktsfordringar		204
+1532	Belånade kontraktsfordringar		204
+1535	Osäkra kontraktsfordringar		204
+1536	Tvistiga kontraktsfordringar		204
+1539	Nedskr av kontraktsfordringar		204
+1550	Konsignationsfordringar		204
+1560	Kundfordringar hos koncernftg		204
+1561	Kundfordringar hos moderftg		204
+1562	Kundfordringar hos dotterftg		204
+1563	Kundfordringar hos andra koncernftg		204
+1565	Osäkra kundfordringar hos koncernftg		204
+1568	Ej reskontraförda kundfordr koncernftg		204
+1569	Nedskr av kundfordr koncernftg		204
+1570	Kundfordringar hos intresseftg		204
+1575	Osäkra kundfordringar hos intresseftg		204
+1578	Ej reskontraförda kuf hos intresseftg		204
+1579	Nedskr av kuf hos intresseftg		204
+1580	Fordringar för kontokort och kuponger		204
+1590	Nedskr av kundfordringar		204
+1600	Övriga kortfristiga fordringar		220
+1610	Kortfristiga fordringar hos anställda		220
+1611	Reseförskott		220
+1612	Kassaförskott		220
+1613	Övriga förskott		220
+1614	Tillfälliga lån till anställda		220
+1619	Övriga fordringar hos anställda		220
+1630	Avräkning för skatter och avgifter		220
+1640	Skattefordringar		206
+1650	Momsfordran	R1	207
+1660	Kortfristiga fordr hos koncernftg		220
+1680	Andra kortfristiga fordringar		220
+1681	Utlägg för kunder		220
+1682	Kortfristiga lånefordringar		220
+1684	Kortfristiga fordringar hos leverantörer		220
+1685	Kortfristiga fordringar hos närstående		220
+1686	Upparbetad men ej fakturerad intäkt		220
+1687	Kortfristig del av långfristiga fordringar		220
+1689	Övriga kortfristiga fordringar		220
+1690	Nedskr av kortfristiga fordringar		220
+1700	Förutbet kostnader/upplupna intäkter		205
+1710	Förutbet hyreskostnader		205
+1720	Förutbet leasingavgifter, kortfristig del		205
+1730	Förutbet försäkringspremier		205
+1740	Förutbet räntekostnader		205
+1750	Upplupna hyresintäkter		205
+1760	Upplupna ränteintäkter		205
+1770	Tillgångar av kostnadsnatur		205
+1780	Upplupna avtalsintäkter		205
+1790	Övriga förutbet kostn/upplupna intäkter		205
+1800	Kortfristiga placeringar		203
+1810	Andelar i börsnoterade företag		202
+1820	Obligationer		203
+1830	Konvertibla skuldebrev		203
+1860	Övriga finansiella instrument		203
+1869	Nedskr av finansiella instrument		203
+1880	Andra kortfristiga placeringar		202
+1886	Andelar i koncernftg		202
+1887	Andelar i intresseftg		202
+1889	Andelar i övriga ftg		202
+1890	Nedskr av kortfristiga placeringar		203
+1910	Kassa		200
+1930	Checkräkningskonto		200
+1940	Bank		200
+1950	Bankcertifikat		200
+1960	Koncernkonto moderftg		200
+2010	Eget kapital, ägare 1		360
+2011	Egna varuuttag		365
+2012	Avräkning för skatter och avgifter		365
+2013	Övriga egna uttag		364
+2016	Förändring i fond för verkl värde		360
+2017	Årets kapitaltillskott		366
+2018	Övriga egna insättningar		367
+2019	Årets resultat, ägare 1		368
+2050	Avsättning till expansionsfond		368
+2150	Ackumulerade överavskrivningar		330
+2151	Ack överavskr på imm anl tillgångar		330
+2152	Ack överavskr på byggn/markanläggn		330
+2153	Ack överavskr på maskiner och inv		330
+2160	Ersättningsfond		339
+2161	Ersättningsfond maskiner/inventarier		339
+2162	Ersättnigsfond byggnader/markanläggn		339
+2163	Ersättnigsfond mark		339
+2164	Ersättningsfond djurlager/renskötsel		339
+2180	Övriga obeskattade intäkter		339
+2181	Obeskattade upphovsmanna intäkter		339
+2185	Obeskattade skogsintäkter		339
+2190	Övriga obeskattade reserver		339
+2191	Skillnad bokförd och faktisk pensionsk		339
+2196	Lagerreserv		339
+2199	Övriga obeskattade reserver		339
+2210	Avsättningar för pensioner		320
+2220	Avsättningar för garantier		304
+2250	Avsättningar för skatter		302
+2290	Övriga avsättningar		302
+2310	Obligations- och förlagslån		329
+2320	Kovertibla lån och liknande		329
+2330	Checkräkningskredit		329
+2340	Byggnadsdirektiv		329
+2350	Andra långfr skulder till kreditinstitut		329
+2360	Långfristiga skulder till koncernftg		329
+2370	Långfristiga skulder till intresseftg		329
+2390	Övriga långfristiga skulder		329
+2410	Kortfristiga låneskulder till kreditinstitut		319
+2420	Förskott från kunder		310
+2430	Pågående arbeten		319
+2431	Pågående arbeten, fakturering		319
+2435	Fakturerad men ej upparbet intäkt		319
+2438	Pågående arbeten nedlagda kostnader		319
+2439	Beräknad förändring av påg arbeten		319
+2440	Leverantörsskulder		300
+2441	Leverantörsskulder		300
+2443	Konsignationsskulder		300
+2445	Tvistiga leverantörsskulder		300
+2448	Ej reskontraförda lev skulder		300
+2450	Avräkning spelarrangörer		300
+2491	Växelskulder		300
+2510	Skatteskulder		301
+2511	Underskott slutlig skatt		301
+2512	Beräknad inkomstskatt		301
+2513	Beräknad fastighetsskatt		301
+2514	Beräknad särsk löneskatt på pension		301
+2515	Beräknad avkastningsskatt		301
+2516	Moms		301
+2518	Betald F-skatt		301
+2610	Utgående moms, oreducerad	U1	307
+2611	Utgående moms 25% sv	U1	307
+2612	Utgående moms egna uttag 25%	U1	307
+2613	Utgående moms uthyrning	U1	307
+2614	Ber moms tjänsteförvärv 25% utl	U1MI	307
+2615	Ber moms varuförvärv 25% EU	U1MI	307
+2621	Utgående moms försälj 12% sv	U2	307
+2622	Utgående moms egna uttag 12%	U2	307
+2624	Ber moms tjänsteförvärv 12% utl	U2MI	307
+2625	Ber moms varuförvärv 12% EU	U2MI	307
+2631	Utgående moms försälj 6% sv	U3	307
+2632	Utgående moms egna uttag 6%	U3	307
+2634	Ber moms tjänsteförvärv 6% utl	U3MI	307
+2635	Ber moms varuförvärv 6% EU	U3MI	307
+2640	Ingående moms	I	307
+2643	Ingående moms uthyrning	I	307
+2645	Ingående moms utland	I	307
+2650	Redovisningskonto för moms	R2	307
+2660	Särskilda punktskatter		301
+2661	Reklamskatt		301
+2669	Övriga punktskatter		301
+2710	Personalskatt		301
+2730	Lagstad soc avgifter/särsk lönesk		301
+2740	Avtalade sociala avgifter		319
+2750	Utmätning i lön m.m.		319
+2760	Semestermedel		319
+2790	Övriga löneavdrag		319
+2791	Personalens intressekonto		319
+2792	Lönsparande		319
+2793	Gruppförsäkringspremier		319
+2794	Fackföreningsavgifter		319
+2795	Mätnings- och granskningsarvoden		319
+2799	Övriga löneavdrag		319
+2810	Avr factoring/belånade kontraktsfordr		319
+2820	Kortfristiga skulder anställda		319
+2821	Löneskulder		319
+2822	Reseräkningar		319
+2823	Tantiem, gratifikationer		319
+2829	Övr kortfristiga skulder till anställda		319
+2830	Avräkning för annans räkning		319
+2840	Kortfristiga låneskulder		319
+2850	Avräkning för skatter och avgifter		319
+2860	Kortfristiga skulder koncernftg		319
+2870	Kortfristiga skulder intresseftg		319
+2880	Skuld erhållna bidrag		319
+2890	Övriga kortfristiga skulder		319
+2900	Uppl kostn/förutbet intäkter		305
+2910	Upplupna löner		305
+2920	Upplupna semesterlöner		305
+2930	Upplupna pensionskostnader		305
+2940	Upplupna lagstad soc avg/andra avg		305
+2950	Upplupna avtalade soc avg		305
+2960	Upplupna räntekostnader		305
+2970	Förutbetalda intäkter		305
+2971	Förutbetalda hyresintäkter		305
+2972	Förutbetalda medlemsavgifter		305
+2979	Övriga förutbetalda intäkter		305
+2980	Upplupna avtalskostnader		305
+2990	Övriga upplupna kost förutbet intäkter		305
+3011	Momspliktiga uttag, 25% sv	MU1	400
+3012	Momspliktiga uttag, 12% sv	MU2	400
+3013	Momspliktiga uttag, 6% sv	MU3	400
+3020	Försäljning marginalbes varor och tjänster		400
+3028	Positiv VM omföringskonto		400
+3030	Positiv VM	MBBU	400
+3041	Försäljning tjänst, 25% sv	MP1	400
+3042	Försäljning tjänst, 12% sv	MP2	400
+3043	Försäljning tjänst, 6% sv	MP3	400
+3044	Försäljning tjänst momsfri	MF	400
+3045	Försäljning tjänst utanför EU	OTTU	400
+3046	Försäljning tjänst till EU	FTEU	400
+3048	Försäljning tjänst EU momsfri	OTTU	400
+3051	Försäljning varor, 25 % sv	MP1	400
+3052	Försäljning varor, 12% sv	MP2	400
+3053	Försäljning varor, 6% sv	MP3	400
+3054	Försäljning varor momsfri	MF	400
+3055	Försäljning varor utanför EU	E	400
+3056	Försäljning varor till EU	VTEU	400
+3057	Trepartsförsäljning varor till EU	3FEU	400
+3058	Försäljning varor EU momsfri	VTEU	400
+3059	Momspliktiga uttag fast. Förvalt. Tjänster	MPFF	400
+3062	Överföring varor till EU	ÖVEU	400
+3063	Försäljning då köparen är skattskyldig, sv	OMSS	400
+3064	Prispengar på trav och galopp	PTOG	400
+3500	Fakturerade kostnader	MP1	400
+3510	Fakturerat emballage	MP1	400
+3520	Fakturerade frakter	MP1	400
+3522	Frakter EU	VTEU	400
+3530	Fakturerade tull/speditions kostnader	E	400
+3540	Faktureringsavgifter	MP1	400
+3541	Faktureringsavgifter export	E	400
+3542	Faktureringsavgifter EU	VTEU	400
+3550	Fakturerade resekostnader	MP1	400
+3560	Fakturerade kostnader koncernftg	MP1	400
+3570	Fakturerade kostnader intresseftg	MP1	400
+3590	Övriga fakturerade kostnader	MP1	400
+3600	Rörelsens sidointäkter	MP1	400
+3610	Försäljning av material	MP1	400
+3620	Tillfällig uthyrning av personal	MP1	400
+3630	Tillfällig uthyrning av transportm	MP1	400
+3670	Intäkter från värdepapper		400
+3680	Management fees		400
+3690	Övriga sidointäkter	MP1	400
+3700	Intäktskorrigeringar	MP1	400
+3710	Ofördelade intäktsreduktioner	MP1	400
+3730	Lämnade rabatter	MP1	400
+3740	Öres- och kronutjämning	A	400
+3750	Punktskatter	MP1	400
+3790	Övriga intäktskorrigeringar	MP1	400
+3800	Aktiverat arbete för egen räkning		402
+3840	Aktiverat arbete (material)		402
+3850	Aktiverat arbete (omkostnader)		402
+3870	Aktiverat arbete (personal)		402
+3900	Övriga rörelseintäkter	MP1	401
+3910	Hyres- och arrendeintäkter	MP1	401
+3920	Prov intäkter, licensintäkter och royalties	MP1	401
+3950	Återvunna, tidigare avskr kundfordr	MF	401
+3960	Valutakursvinster, fordr/skulder rörelsekar		401
+3970	Vinst avyttr imm och matriella anl tillgång		552
+3980	Erhållna bidrag	MF	401
+3990	Övriga ersättningar och intäkter	MF	401
+4010	Inköp material och varor		500
+4020	Inköp marginalbes varor och tjänster		500
+4055	Trepartsförvärv varor från EU	3VEU	500
+4056	Inköp varor 25% EU	VFEU	500
+4057	Inköp varor 12% EU	VFEU	500
+4058	Inköp varor EU momsfri	VFEU	500
+4059	Inköp av varor från utl		500
+4061	Inköp varor sv, där köparen är skattskyldig	IVIS	500
+4600	Legoarbeten och underentreprenad		501
+4700	Reduktion av inköpspriser		500
+4730	Erhållna rabatter		500
+4790	Övriga reduktioner av inköpspriser		500
+4900	Förändring av lager		509
+4910	Förändring lager av råvaror		500
+4920	Förändring lager tillsatsm/förnödenheter		500
+4930	Förändring lager av halvfabrikat		509
+4940	Förändring produkter i arbete		509
+4950	Förändring färdigvarulager		500
+4960	Förändring lager av handelsvaror		500
+4970	Förändring pågående arbeten		500
+4980	Förändring lager av värdepapper		500
+4990	Förändring lager och påg arbeten		509
+5000	Lokalkostnader		528
+5010	Lokalhyra		528
+5020	El för belysning		528
+5030	Värme		528
+5040	Vatten och avlopp		528
+5050	lokaltillbehör		528
+5060	Städning och renhållning		528
+5070	Reparation och underhåll av lokaler		528
+5090	Övriga lokalkostnader		528
+5100	Fastighetskostnader		528
+5110	Tomträttsavgäld/arrende		528
+5120	El för belysning		528
+5130	Värme		528
+5140	Vatten och avlopp		528
+5160	Städning och renhållning		528
+5170	Reparation och underhåll fastighet		526
+5190	Övriga fastighetskostnader		528
+5200	Hyra av anläggningstillgångar		529
+5210	Hyra maskiner och andra tek anl		529
+5220	Hyra av inventarier och verktyg		529
+5250	Hyra av datorer		529
+5290	Övriga hyreskostnader för anl tillgång		529
+5300	Energikostnader		530
+5310	El för drift		530
+5320	Gas		530
+5330	Eldningsolja		530
+5340	Stenkol och koks		530
+5350	Torv, träkol, ved och annat träbränsle		530
+5360	Bensin, fotogen och motorbrännolja		530
+5370	Fjärrvärme, kyla och ånga		530
+5380	Vatten		530
+5390	Övriga energikostnader		530
+5400	Förbrukningsinventarier		531
+5410	Förbrukningsinventarier		531
+5420	Programvaror		531
+5430	Transportinventarier		531
+5440	Förbrukningsemballage		531
+5460	Förbrukningsmaterial		531
+5480	Arbetskläder och skyddsmaterial		531
+5490	Övr förbrukningsinv/förbrukningsm		531
+5500	Reparation och underhåll		530
+5510	Rep och underh maskin/andra tek anl		530
+5520	Rep och underh inv/verktyg/datorer m.m.		530
+5530	Rep och underh installationer		530
+5550	Rep och underh förbrukningsinventarier		530
+5580	Underhåll och tvätt av arbetskläder		530
+5590	Övr kostnader för rep och underhåll		530
+5600	Kostnader för transportmedel		538
+5610	Personbilskostnader		536
+5620	Lastbilskostnader		538
+5630	Truckkostnader		538
+5640	Kostnader för arbetsmaskiner		538
+5650	Traktorkostnader		538
+5660	Motorcykel/moped/skoter kostnader		538
+5670	Båt/flygplan/helikopter kostnader		538
+5690	Övr kostnader transportmedel		538
+5700	Frakter och transporter		538
+5710	Frakter/transporter/försäkr varudistr		538
+5720	Tull och speditions kostnader m.m.		538
+5730	Arbetstransporter		538
+5790	Övr kostnader för frakter/transporter		538
+5800	Resekostnader		538
+5810	Biljetter		538
+5820	Hyrbilskostnader		538
+5830	Kost och logi		538
+5890	Övriga resekostnader		538
+5900	Reklam och PR		541
+5910	Annonsering		541
+5920	Utomhus- och trafikreklam		541
+5930	Reklamtrycksaker och direktreklam		541
+5940	Utställningar och mässor		541
+5950	Butiksreklam och återförsäljarreklam		541
+5960	Varuprov/reklamgåvor/presentrek/tävl		541
+5970	Film/radio/tv/internet reklam		541
+5980	PR, institutionell reklam och sponsring		541
+5990	Övriga kostnader reklam och PR		541
+6000	Övriga försäljningskostnader		530
+6010	Kataloger, prislistor m.m.		530
+6020	Egna facktidskrifter		530
+6030	Speciella orderkostnader		530
+6040	Kontokortsavgifter		530
+6050	Försäljningsprovisioner		530
+6060	Kreditförsäljningskostnader		530
+6061	Kreditupplysning		530
+6062	Inkasso och KFM-avgifter		530
+6070	Representation		530
+6071	Representation, avdragsgill		530
+6072	Representation, ej avdragsgill		530
+6080	Bankgarantier		530
+6090	Övriga försäljningskostnader		530
+6100	Kontorsmaterial och trycksaker		530
+6110	Kontorsmaterial		530
+6150	Trycksaker		530
+6200	Tele och post		530
+6210	Telekommunikation		530
+6211	Fast telefoni		530
+6212	Mobiltelefon		530
+6230	Datakommunikation		530
+6250	Postbefodran		530
+6300	Företagsförsäkringar/övr riskkostnader		530
+6310	Företagsförsäkringar		530
+6320	Självrisker vid skada		530
+6330	Förluster i pågående arbeten		530
+6340	Lämnade skadestånd		530
+6341	Lämnade skadestånd, avdragsgilla		530
+6342	Lämnade skadestånd, ej avdragsgilla		530
+6350	Förluster på kundfordringar		530
+6351	Konstaterade förluster kundfordringar		530
+6352	Befarade förluster kundfordringar		530
+6360	Garantikostnader		530
+6370	Kostnader för bevakning och larm		530
+6380	Förluster övriga kortfristiga fordringar		530
+6390	Övriga riskkostnader		530
+6400	Förvaltningskostnader		530
+6410	Styrelsearvoden		530
+6420	Revisionsarvoden		530
+6421	Revision		530
+6422	Rådgivning		530
+6430	Management fees		530
+6440	Årsredovisning och delårsrapporter		530
+6450	Bolagstämma/års- eller föreningsstämma		530
+6490	Övriga förvaltningskostnader		530
+6500	Övriga externa tjänster		530
+6510	Mätningskostnader		530
+6520	Ritnings- och kopieringskostnader		530
+6530	Redovisningstjänster		530
+6540	IT-tjänster		530
+6550	Konsultarvoden		530
+6560	Serviceavgifter till branchorg		530
+6570	Bankkostnader		530
+6580	Advokat- och rättegångskostnader		530
+6590	Övriga externa tjänster		530
+6800	Inhyrd personal		530
+6810	Inhyrd produktionspersonal		530
+6820	Inhyrd lagerpersonal		530
+6830	Inhyrd transportpersonal		530
+6840	Inhyrd kontors- och ekonomipersonal		530
+6850	Inhyrd IT-personal		530
+6860	Inhyrd marknads- och försäljningspers		530
+6870	Inhyrd restaurang- och butikspersonal		530
+6880	Inhyrda företagsledare		530
+6890	Övrig inhyrd personal		530
+6900	Övriga externa kostnader		530
+6904	Tjänsteförvärv från EU-land	TFEU	546
+6905	Tjänsteförvärv från utl, köpare skattsk.	TFFU	546
+6906	Tjänsteförvärv från sv, köpare skattsk.	ITIS	546
+6910	Licensavgifter och royalties		530
+6920	Kostnader för egna patent		530
+6930	Kostnader för varumärken		530
+6940	Kontroll-, provnings- och stämpelavgifter		530
+6950	Tillsynsavgifter myndigheter		530
+6970	Tidningar, tidskrifter och facklitteratur		530
+6980	Föreningsavgifter		530
+6981	Föreningsavgifter, avdragsgilla		530
+6982	Föreningsavgifter, ej avdragsgilla		530
+6990	Övriga externa kostnader		530
+6991	Övr externa kostnader, avdragsgilla		530
+6992	Övr externa kostnader, ej avdragsgilla		530
+7000	Löner till kollektivanställda		512
+7010	Löner till kollektivanställda		512
+7011	Löner till kollektivanställda		512
+7012	Vinstandelar till kollektivanställda		512
+7013	Löner kollektivanställda (utland)		512
+7014	Löner kollektivanställda (nytt pensn syst)		512
+7080	Löner till kollektivanställda ej arb tid		512
+7081	Sjuklöner till kollektivanställda		512
+7082	Semesterlön till kollektivanställda		512
+7090	Förändring av semesterlöneskuld		512
+7200	Löner tjänstemän och företagsledare		512
+7210	Löner till tjänstemän		512
+7211	Löner till tjänstemän		512
+7212	Vinstandelar till tjänstemän		512
+7213	Löner till tjänstemän (utland)		512
+7214	Löner till tjänstemän (nytt pensn syst)		512
+7220	Löner till företagsledare		512
+7221	Löner till öretagsledare		512
+7222	Tantiem till företagsledare		512
+7223	Löner till företagsledare (utland)		512
+7224	Löner till företagsledare (nytt pensn syst)		512
+7280	Löner tjänstemän/företagsled, er arb tid		512
+7281	Sjuklöner till tjänstemän		512
+7282	Sjuklöner till företagsledare		512
+7285	Semesterlön till tjänstemän		512
+7290	Förändring av semesterlöneskuld		512
+7291	Förändring sem skuld tjänstemän		512
+7292	Förändring sem skuld företagsledare		512
+7300	Kostnadsersättningar och förmåner		514
+7310	Kontanta extraersättningar		514
+7320	Traktamenten vid tjänsteresa		514
+7321	Skattefria traktamenten, sv		514
+7322	Skattepliktiga traktamenten, sv		514
+7323	Skattefria traktamenten, utl		514
+7324	Skattepliktiga traktamenten, utl		514
+7330	Bilersättningar		514
+7331	Skattefria bilersättningar		514
+7332	Skattepliktiga bilersättningar		514
+7350	Ersättningar för föreskrivna arbetskläder		514
+7370	Representationsersättningar		514
+7380	Kostnader för förmåner till anställda		514
+7390	Övriga kostnadsersättningar förmåner		514
+7400	Pensionskostnader		524
+7410	Pensionsförsäkringspremier		524
+7420	Förändring av pensionsskuld		524
+7430	Avdrag för räntedel i pensionskostnad		524
+7440	Förändring av pensionsstiftelsekaptital		524
+7460	Pensionsutbetalningar		524
+7470	Förvaltnings/kreditförsäkrings avgifter		524
+7490	Övriga pensionskostnader		524
+7510	Lagstadgade sociala avgifter		520
+7511	Sociala avgifter för löner/ersättningar		520
+7512	Sociala avgifter förmånsvärden		520
+7519	Sociala avgifter för sem- och löneskuld		520
+7520	Arbetsgivaravgifter (nytt pensn syst)		520
+7521	Arb givaravgift löner och ers (nytt pensn syst)		520
+7522	Arb givaravgift förmånsvärde (nytt pensn syst)		520
+7525	Arb givaravgift skpl kostn ers (nytt pensn syst)		520
+7526	Arb givaravgift på arvoden (nytt pensn syst)		520
+7528	Arb givaravgift på bruttolönavdr (nytt pensn syst)		520
+7529	Arb givaravg på sem och lön skuld (nytt pensn syst)		520
+7530	Särskild löneskatt		520
+7531	Särskild löneskatt löner/ersättningar		520
+7532	Särskild löneskatt förmånsvärden		520
+7550	Avkastningsskatt på pensionsmedel		524
+7570	Premier för arbetsmarknadsförsäkring		520
+7580	Gruppförsäkringspremier		520
+7590	Övriga sociala och andra avg enl lag		520
+7600	Övriga personalkostnader		527
+7610	utbildning		527
+7620	Sjuk- och hälsovård		527
+7630	Personalrepresentation		527
+7650	Sjuklöneförsäkring		527
+7670	Förändring av personalstiftelsekapital		527
+7690	Övriga personalkostnader/erhållna bidr		527
+7710	Nedskr imm anläggningstillgångar		553
+7720	Nedskr byggnader och mark		553
+7730	Nedskr maskiner och inventarier		553
+7740	Nedskr av vissa omsättningstillgångar		530
+7760	Återföring av nedskr imm anl tillgångar		554
+7770	Återföring av nedskr byggn och mark		554
+7780	Återföring av nedskr maskin och inv		554
+7790	Återföring av nedskr vissa oms tillgång		530
+7810	Avskr på imm anläggningstillgångar		561
+7811	Avskr på balanserade utgifter		561
+7812	Avskr på koncessioner m.m.		561
+7813	Avskr på patent		561
+7814	Avskr på licenser		561
+7815	Avskr på varumärken		561
+7816	Avskr på hyresrätter		561
+7817	Avskr på goodwill		561
+7819	Avskr på övr imm anläggn tillgångar		561
+7820	Avskr på byggnader/markanläggningar		560
+7821	Avskr på byggnader		560
+7824	Avskr på markanläggningar		560
+7829	Avskr på övriga byggnader		560
+7830	Avskr på maskiner och inventarier		559
+7831	Avskr på maskiner och andra tek anl		559
+7832	Avsk på inventarier och verktyg		559
+7833	Avskr på installationer		559
+7834	Avskr på bilar och andra transportm		559
+7835	Avskr på datorer		559
+7836	Avskr på leasingavtal		559
+7839	Avskr på övriga maskiner och inventarier		559
+7960	Valutakursförluster på fordr/skuld rör kar		530
+7970	Förlust vid avyttr imm och mater anl tillg		556
+7990	Övriga rörelsekostnader		530
+8010	Utdelning på andelar koncernftg		564
+8020	Resultat vid försäljning and koncernftg		550
+8030	Resultatandelar handelsbolag (dotterftg)		564
+8070	Nedskr av and/långfr fordr koncernftg		570
+8080	Återför nedskr and/långfr fordr koncernftg		571
+8110	Utdelning andelar intresseftg		564
+8120	Resultat försäljning andelar i intresseftg		550
+8130	Resulataand handelsbolag (intresseftg)		564
+8170	Nedskr andelar/långfr fordr intresseftg		570
+8180	Återf nedskr and/långfr fordr intresseftg		571
+8200	Ränteintäkter från anläggningstillgångar		568
+8210	Utdelning på andelar andra företag		565
+8220	Res försäljn värdep/långfr fordr andra ftg		550
+8230	Valutakursdiff på långfr fordringar		566
+8240	Res and från handelsbolag (andra ftg)		565
+8250	Ränteint långfr fordr/värdep andra ftg		568
+8260	Ränteintäkter långfr fordr koncernftg		568
+8270	Nedskr av andelar/långfr fordr andra ftg		570
+8280	Återför nedskr and/långfr fordr andra ftg		571
+8300	Ränteintäkter från omsättningstillgångar		568
+8310	Ränteintäkter från omsättningstillgångar		568
+8330	Valutakursdiff kortfr fordr och placer		566
+8340	Utdelning kortfr placeringar		568
+8350	Resultat försäljning kortfr placeringar		550
+8360	Övr ränteintäkter koncernftg		568
+8370	Nedskr kortfristiga placeringar		568
+8380	Återföring av nedskr kortfr placeringar		568
+8390	Övriga finansiella intäkter		568
+8400	Räntekostnader		569
+8410	Räntekostnader långfr skulder		569
+8420	Räntekostnader kortfr skulder		569
+8430	Valutakursdiff på skulder		566
+8440	Erhållna räntebidrag		569
+8460	Räntekostnader till koncernföretag		569
+8480	Aktiverade ränteutgifter		569
+8490	Övriga finansiella kostnader		569
+8710	Extraordinära intäkter		401
+8750	Extraordinära kostnader		530
+8810	Förändring av periodiseringsfond		594
+8811	Avsättning till periodiseringsfond		594
+8819	Återföring från periodiseringsfond		593
+8850	Skillnad bokf avskr och avskr enligt plan		578
+8860	Förändring ersättningsfond		593
+8880	Förändring obeskattade intäkter		593
+8890	Övriga bokslutsdispositioner		593
+8910	Skatt på årets resultat		598
+8920	Skatt på grund av ändrad taxering		598
+8930	Restituerad skatt		598
+8940	Uppskjuten skatt		598
+8980	Övriga skatter		598
+8990	Resultat		599
+8999	Årets resultat		599

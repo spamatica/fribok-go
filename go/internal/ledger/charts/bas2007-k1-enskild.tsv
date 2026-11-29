@@ -1,0 +1,187 @@
+# namn	Bas2007(K1)-Enskild näringsidkare
+# typ	EUBAS97
+# källa	Fribok (Java), src/main/resources/account/default/Bas2007(K1)-Enskild näringsidkare.xls
+# konto	namn	momskod	sru
+1001	Immateriella anläggningstillgångar		234
+1009	Årets avskr. på immateriella anl. tillgångar		234
+1110	Byggnader		237
+1119	Ack avskr på byggnader		237
+1130	Mark		235
+1150	Markanläggningar		237
+1159	Ack avskr på markanläggningar		237
+1180	Påg nyanlägg. och försk för byggn/mark		237
+1220	Maskiner och inventarier		236
+1221	Årets nyanskaff, maskiner och inventerarier		236
+1222	Årets ers för maskiner och inventarier		236
+1229	Årets avskr på maskiner och inv		236
+1230	Byggnads- och markinventarier		236
+1231	Årets nyanskaff, byggnads- och markinventarier		236
+1232	Årets ers för byggnads- och markinventarier		236
+1239	Årets avskr på byggnads- och markinventarier		236
+1240	Bilar och andra transportmedel		236
+1241	Årets nyanskaff, bilar och andra transportm		236
+1242	Årets ers för bilar och andra transportm		236
+1249	Årets avskr på bilar och andra transportm		236
+1310	Andelar		233
+1400	Lager		219
+1510	Kundfordringar		204
+1600	Övriga fordringar		220
+1650	Momsfordran	R1	207
+1700	Förskott till leverantörer		220
+1910	Kassa		200
+1920	Plusgiro		200
+1930	Checkräkningskonto		200
+1940	Bank		200
+1970	Särskilda bankkonton		200
+2010	Eget kapital, ägare 1		360
+2011	Egna varuuttag		365
+2012	Avräkning för skatter och avgifter		365
+2013	Övriga egna uttag		364
+2017	Egna insättningar		367
+2019	Årets resultat, ägare 1		368
+2050	Avsättning till expansionsfond		368
+2060	Ersättningsfond		339
+2070	Insatsem, avbetplan, skog, skogskonto, upphov		339
+2080	Periodiseringsfonder		339
+2081	Periodiseringsfond vid 2010 års taxering		339
+2082	Periodiseringsfond vid 2011 års taxering		339
+2083	Periodiseringsfond vid 2003 års taxering		339
+2084	Periodiseringsfond vid 2004 års taxering		339
+2085	Periodiseringsfond vid 2005 års taxering		339
+2086	Periodiseringsfond vid 2006 års taxering		339
+2087	Periodiseringsfond vid 2007 års taxering		339
+2088	Periodiseringsfond vid 2008 års taxering		339
+2089	Periodiseringsfond vid 2009 års taxering		339
+2090	Utjämningskonto upplysningar 1-4		339
+2330	Checkräkningskredit		329
+2350	Skulder till kreditinstitut		329
+2390	Övriga låneskulder		329
+2440	Leverantörsskulder		300
+2610	Utgående moms, oreducerad	U1	307
+2611	Utgående moms 25% sv	U1	307
+2612	Utgående moms egna uttag 25%	U1	307
+2613	Utgående moms uthyrning	U1	307
+2614	Ber moms tjänsteförvärv 25% utl	U1MI	307
+2615	Ber moms varuförvärv 25% EU	U1MI	307
+2618	Vilande utgående moms, 25% sv	U1	307
+2621	Utgående moms försälj 12% sv	U2	307
+2622	Utgående moms egna uttag 12%	U2	307
+2624	Ber moms tjänsteförvärv 12% utl	U2MI	307
+2625	Ber moms varuförvärv 12% EU	U2MI	307
+2628	Vilande utgående moms, 12% sv	U2	307
+2631	Utgående moms försälj 6% sv	U3	307
+2632	Utgående moms egna uttag 6%	U3	307
+2634	Ber moms tjänsteförvärv 6% utl	U3MI	307
+2635	Ber moms varuförvärv 6% EU	U3MI	307
+2638	Vilande utgående moms, 6% sv	U3	307
+2640	Ingående moms	I	307
+2641	Debiterad ingående moms	I	307
+2642	Debiterad ingående moms, frivillig	I	307
+2645	Ingående moms utland	I	307
+2646	Ingående moms uthyrning	I	307
+2648	Vilande ingående moms	I	307
+2649	Ingående moms blandad verksamhet	I	307
+2650	Redovisningskonto för moms	R2	307
+2660	Särskilda punktskatter		301
+2710	Personalskatt		301
+2730	Lagstad soc avgifter/särsk lönesk		301
+2900	Övriga skulder		319
+3011	Momspliktiga uttag, 25% sv	MU1	400
+3012	Momspliktiga uttag, 12% sv	MU2	400
+3013	Momspliktiga uttag, 6% sv	MU3	400
+3020	Försäljning marginalbes varor och tjänster		400
+3028	Positiv VM omföringskonto		400
+3030	Positiv VM	MBBU	400
+3041	Försäljning tjänst, 25% sv	MP1	400
+3042	Försäljning tjänst, 12% sv	MP2	400
+3043	Försäljning tjänst, 6% sv	MP3	400
+3044	Försäljning tjänst momsfri	MF	400
+3045	Försäljning tjänst utanför EU	OTTU	400
+3046	Försäljning tjänst till EU	FTEU	400
+3048	Försäljning tjänst EU momsfri	OTTU	400
+3051	Försäljning varor, 25 % sv	MP1	400
+3052	Försäljning varor, 12% sv	MP2	400
+3053	Försäljning varor, 6% sv	MP3	400
+3055	Försäljning varor utanför EU	E	400
+3056	Försäljning varor till EU	VTEU	400
+3057	Trepartsförsäljning varor till EU	3FEU	400
+3058	Försäljning varor EU momsfri	VTEU	400
+3059	Momspliktiga uttag fast. Förvalt. Tjänster	MPFF	400
+3062	Överföring varor till EU	ÖVEU	400
+3063	Försäljning då köparen är skattskyldig, sv	OMSS	400
+3064	Prispengar på trav och galopp	PTOG	400
+3100	Momsfria intäkter	MF	400
+3200	Bil- och bostadsförmån m.m.		400
+3500	Fakturerade kostnader	MP1	400
+3700	Lämnade rabatter, bonus etc	MP1	400
+3740	Öres- och kronutjämning	A	400
+3900	Övriga rörelseintäkter	MP1	401
+3960	Valutakursvinster av rörelse karaktär		401
+3970	Vinst avyttr imm och matriella anl tillgång		552
+3980	Erhållna bidrag	MF	401
+4010	Inköp material och varor		500
+4020	Inköp marginalbes varor och tjänster		500
+4055	Trepartsförvärv varor från EU	3VEU	500
+4056	Inköp varor 25% EU	VFEU	500
+4057	Inköp varor 12% EU	VFEU	500
+4058	Inköp varor EU momsfri	VFEU	500
+4059	Inköp av varor från utl		500
+4061	Inköp varor sv, där köparen är skattskyldig	IVIS	500
+4600	Legoarbeten och underentreprenad		501
+4700	Erhållna rabatter, bonus etc		500
+4900	Förändring av lager		509
+5000	Lokalkostnader		528
+5100	Fastighetskostnader		528
+5200	Hyra av anläggningstillgångar		529
+5400	Förbrukningsinventarier, förbrukningsmtr		531
+5500	Reparation och underhåll		530
+5600	Kostnader för transportmedel		538
+5610	Personbilskostnader		536
+5611	Drivmedel för personbilar		536
+5612	Försäkring och skatt, personbilar		536
+5613	Reparation och underhåll, personbilar		536
+5614	Drivmedel för personbilar		536
+5615	Leasing av personbilar		536
+5618	Schablonmässig milkostnad privat personbil		536
+5619	Övriga personbilskostnader		536
+5620	Lastbilskostnader		538
+5700	Frakter och transporter		538
+5800	Resekostnader		538
+5900	Reklam och PR		541
+6000	Övriga försäljningskostnader		530
+6070	Representation		530
+6071	Representation, avdragsgill		530
+6072	Representation, ej avdragsgill		530
+6100	Kontorsmaterial och trycksaker		530
+6200	Tele och post		530
+6300	Företagsförsäkringar/övr riskkostnader		530
+6310	Företagsförsäkringar		530
+6500	Övriga externa tjänster		530
+6800	Inhyrd personal		530
+6900	Övriga kostnader		530
+6904	Tjänsteförvärv från EU-land	TFEU	546
+6905	Tjänsteförvärv från utl, köpare skattsk.	TFFU	546
+6906	Tjänsteförvärv från sv, köpare skattsk.	ITIS	546
+6980	Föreningsavgifter		530
+7000	Löner till anställda		512
+7300	Kostnadsersättningar och förmåner		514
+7400	Pensionskostnader		524
+7500	Sociala avgifter enligt lag och avtal		520
+7600	Övriga personalkostnader		527
+7630	Personalrepresentation, avdragsgill		527
+7632	Personalrepresentation, ej avdragsgill		527
+7700	Nedskrivningar		553
+7810	Avskr på imm anläggningstillgångar		561
+7820	Avskr på byggnader/markanläggningar		560
+7830	Avskr på maskiner och inventarier		559
+7960	Kursförluster		530
+7970	Förlust vid avyttr imm och mater anl tillg		556
+7980	Ersättningsfonder		593
+8310	Ränteintäkter och utdelningar		568
+8313	Ränteintäkter på kundfordringar		568
+8314	Skattefria ränteintäkter		568
+8330	Valutakursdiff på fordr och placeringar		566
+8410	Räntekostnader för skulder		569
+8430	Valutakursdiff på skulder		566
+8990	Resultat		599
+8999	Årets resultat		599

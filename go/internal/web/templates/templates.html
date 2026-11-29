@@ -2,6 +2,7 @@
 {{template "nav0" .}}
 <h1>Kontoplansmallar</h1>
 <p class="muted">En mall är en referenslista över konton, till exempel BAS. Varje företag aktiverar de konton det faktiskt använder.</p>
+<p class="muted">De inbyggda mallarna är BAS-kontoplanerna från <a href="https://www.bas.se/kontoplaner/">bas.se</a> (BAS 2026 samt K1 och K1 Mini 2018) och de äldre kontoplaner som Java-versionen av Fribok levererades med.</p>
 {{if .Error}}<p class="error">{{.Error}}</p>{{end}}
 {{if .Notice}}<p class="notice">{{.Notice}}</p>{{end}}
 {{if .Templates}}
@@ -9,7 +10,7 @@
 <thead><tr><th>Namn</th><th>Typ</th><th class="n">Konton</th><th class="n">Företag</th><th></th></tr></thead>
 <tbody>
 {{range .Templates}}<tr><td>{{.Name}}</td><td>{{.KPType}}</td><td class="n">{{.Accounts}}</td><td class="n">{{.Companies}}</td>
-  <td>{{if eq .Companies 0}}<form method="post" action="/templates/{{.ID}}/delete"><button class="danger">Ta bort</button></form>{{else}}<span class="muted">används</span>{{end}}</td></tr>{{end}}
+  <td>{{if .Builtin}}<span class="muted">inbyggd</span>{{else if eq .Companies 0}}<form method="post" action="/templates/{{.ID}}/delete"><button class="danger">Ta bort</button></form>{{else}}<span class="muted">används</span>{{end}}</td></tr>{{end}}
 </tbody>
 </table>
 {{else}}<p class="muted">Inga mallar än.</p>{{end}}

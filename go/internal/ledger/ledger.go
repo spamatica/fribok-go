@@ -47,6 +47,10 @@ func Open(path string) (*Store, error) {
 		db.Close()
 		return nil, fmt.Errorf("migrating schema: %w", err)
 	}
+	if err := st.seedBuiltinTemplates(context.Background()); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("creating built-in chart templates: %w", err)
+	}
 	return st, nil
 }
 
@@ -98,6 +102,11 @@ var migrations = []string{
 	    reason     TEXT NOT NULL DEFAULT '',
 	    deleted_at TEXT NOT NULL
 	 );`,
+	// Built-in templates (builtin is their position in builtinCharts, 0 for
+	// other templates), and the VAT and SRU codes that come with some charts.
+	`ALTER TABLE chart_template ADD COLUMN builtin INTEGER NOT NULL DEFAULT 0;
+	 ALTER TABLE template_account ADD COLUMN vat_code TEXT NOT NULL DEFAULT '';
+	 ALTER TABLE template_account ADD COLUMN sru TEXT NOT NULL DEFAULT '';`,
 }
 
 func (s *Store) migrate() error {
@@ -193,19 +202,21 @@ type TrialRow struct {
 }
 
 // accountType returns T/S/K/I; falls back on the BAS convention by first digit.
-func accountType(a sie.Account) string {
-	switch a.Type {
+func accountType(a sie.Account) string { return accountTypeOf(a.Number, a.Type) }
+
+func accountTypeOf(number, typ string) string {
+	switch typ {
 	case "T", "S", "K", "I":
-		return a.Type
+		return typ
 	}
 	switch {
-	case a.Number == "":
+	case number == "":
 		return "K"
-	case a.Number[0] == '1':
+	case number[0] == '1':
 		return "T"
-	case a.Number[0] == '2':
+	case number[0] == '2':
 		return "S"
-	case a.Number[0] == '3':
+	case number[0] == '3':
 		return "I"
 	default:
 		return "K"
