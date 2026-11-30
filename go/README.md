@@ -45,7 +45,13 @@ company with "Lägg till räkenskapsår" on its page (`POST /c/{id}/import`):
   balances) are ignored.
 - A year that only has imported closing balances is replaced by the file's
   actual vouchers, so files can be imported in any order.
-- Accounts the file uses are enabled (existing names are kept).
+- Accounts the file uses are enabled (existing names are kept). A newly
+  enabled account keeps the file's `#SRU` code; accounts the company already
+  has keep their NE row.
+- A year without a budget gets the file's `#PBUDGET`, also a year that is
+  otherwise left alone. A year that has a budget keeps it.
+- The company form (`#FTYP`), organisation number and chart type are filled
+  in only when the company has none.
 - Fiscal-year indexes are renumbered by date: the newest year is 0, the one
   before it -1, and so on.
 

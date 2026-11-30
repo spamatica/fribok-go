@@ -30,11 +30,14 @@ type MergeResult struct {
 	Accounts int
 	// Vouchers is the number of vouchers imported by the merge.
 	Vouchers int
+	// Budgets lists the years that got their budget (#PBUDGET) from the file.
+	Budgets []MergeYear
 }
 
 type mergeYearData struct {
 	ib, ub, res []sie.Balance
 	vouchers    []sie.Voucher
+	budget      []sie.PeriodBalance
 }
 
 func (d *mergeYearData) empty() bool {
@@ -46,6 +49,7 @@ type mergeExistingYear struct {
 	vouchers   int
 	hasOpening bool
 	hasSummary bool
+	hasBudget  bool
 }
 
 type mergeAction int
@@ -62,13 +66,17 @@ type mergePlan struct {
 	existing *mergeExistingYear
 	action   mergeAction
 	yearID   int64
+	// budget: the file's budget is written, because the year has none yet.
+	budget bool
 }
 
 // MergeSIE adds the fiscal years and vouchers of a parsed SIE document to an
 // existing company. Years already present are left alone when they have
 // vouchers or other data; a year that only has imported closing balances is
-// replaced by the file's vouchers. The merge is atomic: on any error nothing
-// is changed.
+// replaced by the file's vouchers. A year without a budget gets the file's
+// budget. The company form (#FTYP), organisation number and chart type are
+// filled in when the company has none, and accounts the merge enables keep the
+// file's SRU code (#SRU). The merge is atomic: on any error nothing is changed.
 func (s *Store) MergeSIE(ctx context.Context, companyID int64, doc *sie.Document) (MergeResult, error) {
 	var result MergeResult
 	if doc == nil {
@@ -146,6 +154,11 @@ func (s *Store) MergeSIE(ctx context.Context, companyID int64, doc *sie.Document
 		}
 	}
 
+	for _, p := range plans {
+		if p.budget {
+			changed = true
+		}
+	}
 	if changed {
 		n, err := enableMergeAccounts(ctx, tx, companyID, doc, known)
 		if err != nil {
@@ -163,6 +176,20 @@ func (s *Store) MergeSIE(ctx context.Context, companyID int64, doc *sie.Document
 		}
 		result.Vouchers += len(p.data.vouchers)
 	}
+	for _, p := range plans {
+		if !p.budget {
+			continue
+		}
+		for _, b := range p.data.budget {
+			if _, err := tx.ExecContext(ctx, `
+INSERT INTO budget (fiscal_year_id, account, period, amount) VALUES (?,?,?,?)
+ON CONFLICT (fiscal_year_id, account, period) DO UPDATE SET amount = amount + excluded.amount`,
+				p.yearID, b.Account, b.Period, int64(b.Amount)); err != nil {
+				return result, fmt.Errorf("#PBUDGET %s %s: %w", b.Period, b.Account, err)
+			}
+		}
+		result.Budgets = append(result.Budgets, MergeYear{p.year.Start, p.year.End})
+	}
 
 	if err := renumberYears(ctx, tx, companyID); err != nil {
 		return result, err
@@ -172,6 +199,12 @@ func (s *Store) MergeSIE(ctx context.Context, companyID int64, doc *sie.Document
 	if doc.OrgNr != "" {
 		if _, err := tx.ExecContext(ctx,
 			`UPDATE company SET org_nr=? WHERE id=? AND org_nr=''`, doc.OrgNr, companyID); err != nil {
+			return result, err
+		}
+	}
+	if ftyp := strings.ToUpper(strings.TrimSpace(doc.CompanyType)); ftyp != "" {
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE company SET ftyp=? WHERE id=? AND ftyp=''`, ftyp, companyID); err != nil {
 			return result, err
 		}
 	}
@@ -185,6 +218,7 @@ func (s *Store) MergeSIE(ctx context.Context, companyID int64, doc *sie.Document
 	sortMergeYears(result.Added)
 	sortMergeYears(result.Updated)
 	sortMergeYears(result.Skipped)
+	sortMergeYears(result.Budgets)
 	return result, tx.Commit()
 }
 
@@ -251,6 +285,15 @@ func validateMergeDocument(doc *sie.Document) (map[string]bool, map[int]*mergeYe
 		}
 		data[b.YearIndex].res = append(data[b.YearIndex].res, b)
 	}
+	for _, b := range doc.Budget {
+		if _, ok := data[b.YearIndex]; !ok {
+			return nil, nil, invalid("#PBUDGET avser ett räkenskapsår som inte finns i filen (%d)", b.YearIndex)
+		}
+		if !known[b.Account] {
+			return nil, nil, invalid("#PBUDGET avser kontot %s, som inte finns i filens kontoplan", b.Account)
+		}
+		data[b.YearIndex].budget = append(data[b.YearIndex].budget, b)
+	}
 
 	seenVoucher := map[string]bool{}
 	for _, v := range doc.Vouchers {
@@ -291,7 +334,8 @@ func mergeExistingYears(ctx context.Context, tx *sql.Tx, companyID int64) ([]mer
 SELECT f.id, f.idx, f.start_date, f.end_date, f.locked_until,
        (SELECT COUNT(*) FROM voucher v WHERE v.fiscal_year_id = f.id),
        (SELECT COUNT(*) FROM opening_balance o WHERE o.fiscal_year_id = f.id),
-       (SELECT COUNT(*) FROM year_summary s WHERE s.fiscal_year_id = f.id)
+       (SELECT COUNT(*) FROM year_summary s WHERE s.fiscal_year_id = f.id),
+       EXISTS (SELECT 1 FROM budget b WHERE b.fiscal_year_id = f.id)
   FROM fiscal_year f WHERE f.company_id = ? ORDER BY f.start_date`, companyID)
 	if err != nil {
 		return nil, err
@@ -302,7 +346,7 @@ SELECT f.id, f.idx, f.start_date, f.end_date, f.locked_until,
 		var y mergeExistingYear
 		var opening, summary int
 		if err := rows.Scan(&y.ID, &y.Index, &y.Start, &y.End, &y.LockedUntil,
-			&y.vouchers, &opening, &summary); err != nil {
+			&y.vouchers, &opening, &summary, &y.hasBudget); err != nil {
 			return nil, err
 		}
 		y.hasOpening, y.hasSummary = opening > 0, summary > 0
@@ -321,6 +365,7 @@ func planMerge(doc *sie.Document, data map[int]*mergeYearData, existing []mergeE
 		p := mergePlan{year: y, data: data[y.Index]}
 		if ex, ok := byDates[y.Start+"\x00"+y.End]; ok {
 			p.existing = ex
+			p.budget = len(p.data.budget) > 0 && !ex.hasBudget
 			switch {
 			case ex.vouchers > 0 && len(p.data.vouchers) > 0:
 				return nil, invalid("Räkenskapsåret %s–%s finns redan med %d verifikationer; filens %d verifikationer kan inte läggas till",
@@ -357,6 +402,7 @@ func planMerge(doc *sie.Document, data map[int]*mergeYearData, existing []mergeE
 			}
 		}
 		p.action = mergeAdd
+		p.budget = len(p.data.budget) > 0
 		plans = append(plans, p)
 	}
 	return plans, nil
@@ -374,10 +420,15 @@ func enableMergeAccounts(ctx context.Context, tx *sql.Tx, companyID int64, doc *
 		if name == "" {
 			name = num
 		}
-		res, err := tx.ExecContext(ctx,
-			`INSERT INTO account (company_id, number, name, type) VALUES (?,?,?,?)
-			 ON CONFLICT (company_id, number) DO NOTHING`,
-			companyID, num, name, accountType(a))
+		// The file's #SRU is kept when the company's template has another code,
+		// as in ImportSIE. Accounts the company already has keep their setting.
+		res, err := tx.ExecContext(ctx, `
+INSERT INTO account (company_id, number, name, type, sru)
+VALUES (?1, ?2, ?3, ?4, CASE WHEN ?5 = '' OR ?5 = COALESCE((SELECT t.sru FROM template_account t, company c
+                                                            WHERE c.id = ?1 AND t.template_id = c.template_id AND t.number = ?2), '')
+                             THEN NULL ELSE ?5 END)
+ON CONFLICT (company_id, number) DO NOTHING`,
+			companyID, num, name, accountType(a), strings.TrimSpace(a.SRU))
 		if err != nil {
 			return added, fmt.Errorf("konto %s: %w", num, err)
 		}

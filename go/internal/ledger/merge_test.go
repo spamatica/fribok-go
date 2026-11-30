@@ -368,3 +368,78 @@ func TestMergeWithNoNewDataOnlyRenumbers(t *testing.T) {
 		t.Errorf("years = %+v", ys)
 	}
 }
+
+func TestMergeCompanyTypeSRUAndBudget(t *testing.T) {
+	ctx := context.Background()
+	s := mustOpen(t)
+	cid := importMerge(t, s, merge2024)
+
+	// 2025 is added with its budget; 2024 already has vouchers but no budget,
+	// so it gets the file's budget too. 6571 is new and keeps its #SRU; 3999
+	// already exists and keeps its setting.
+	src := "#FTYP i\n" + merge2025 + "#SRU 6571 7513\n#SRU 3999 7410\n" +
+		"#PBUDGET 0 202501 3999 {} -600.00\n#PBUDGET 0 202502 3999 {} -600.00\n#PBUDGET -1 202401 6570 {} 40.00\n"
+	res := mergeDoc(t, s, cid, src)
+	if len(res.Budgets) != 2 || res.Budgets[0].Start != "2024-01-01" || res.Budgets[1].Start != "2025-01-01" {
+		t.Errorf("budgets = %+v", res.Budgets)
+	}
+	c, err := s.Company(ctx, cid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Type != "I" {
+		t.Errorf("company form = %q, want I", c.Type)
+	}
+	sru := func(number string) string {
+		var v *string
+		if err := s.db.QueryRow(`SELECT sru FROM account WHERE company_id=? AND number=?`, cid, number).Scan(&v); err != nil {
+			t.Fatal(err)
+		}
+		if v == nil {
+			return "<default>"
+		}
+		return *v
+	}
+	if got := sru("6571"); got != "7513" {
+		t.Errorf("6571 sru = %s", got)
+	}
+	if got := sru("3999"); got != "<default>" {
+		t.Errorf("existing 3999 sru = %s", got)
+	}
+	tot, err := s.BudgetTotals(ctx, yearStarting(t, s, cid, "2025-01-01").ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tot["3999"] != -120000 {
+		t.Errorf("2025 budget = %v", tot)
+	}
+	tot, _ = s.BudgetTotals(ctx, yearStarting(t, s, cid, "2024-01-01").ID)
+	if tot["6570"] != 4000 {
+		t.Errorf("2024 budget = %v", tot)
+	}
+	if a, err := s.Account(ctx, cid, "6570"); err != nil || a.Number != "6570" {
+		t.Errorf("budget account 6570 not enabled: %v", err)
+	}
+
+	// A year that already has a budget keeps it, and a set company form stays.
+	noVouchers := "#FTYP AB\n#FNAMN \"Förening\"\n#RAR 0 20250101 20251231\n#KONTO 3999 \"Medlemsavgift\"\n#PBUDGET 0 202501 3999 {} -1.00\n"
+	res = mergeDoc(t, s, cid, noVouchers)
+	if len(res.Budgets) != 0 {
+		t.Errorf("budget replaced: %+v", res.Budgets)
+	}
+	if c, _ := s.Company(ctx, cid); c.Type != "I" {
+		t.Errorf("company form overwritten: %q", c.Type)
+	}
+	if tot, _ := s.BudgetTotals(ctx, yearStarting(t, s, cid, "2025-01-01").ID); tot["3999"] != -120000 {
+		t.Errorf("2025 budget changed: %v", tot)
+	}
+}
+
+func TestMergeRejectsBudgetForUnknownYearOrAccount(t *testing.T) {
+	s := mustOpen(t)
+	cid := importMerge(t, s, merge2024)
+	for _, extra := range []string{"#PBUDGET -3 202401 3999 {} 1.00\n", "#PBUDGET 0 202501 4010 {} 1.00\n"} {
+		_, err := s.MergeSIE(context.Background(), cid, parse(t, merge2025+extra))
+		wantInvalid(t, err, "#PBUDGET")
+	}
+}

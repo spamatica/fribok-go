@@ -71,11 +71,24 @@ func TestMergeSIEIntoExistingCompany(t *testing.T) {
 		"2026-01-01 – 2026-12-31",
 		"Tillagda räkenskapsår: 2026-01-01 – 2026-12-31",
 		"Fanns redan: 2025-01-01 – 2025-12-31",
-		"Importerade verifikationer: 1. Nya konton: 2.",
+		"Importerade verifikationer: 1. Nya konton: 2.</p>",
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("page does not contain %q:\n%s", want, body)
 		}
+	}
+}
+
+func TestMergeSIENoticeListsBudgets(t *testing.T) {
+	c := newClient(t)
+	c.importSmall()
+	code, body, h := c.postSIE("/c/1/import", mergeNextSIE+"#PBUDGET 0 202601 3999 {} -500.00\n")
+	if code != http.StatusSeeOther {
+		t.Fatalf("merge: status %d: %s", code, body)
+	}
+	_, body = c.get(h.Get("Location"))
+	if !strings.Contains(body, "Budget från filen: 2026-01-01 – 2026-12-31") {
+		t.Errorf("notice lacks the budget year:\n%s", body)
 	}
 }
 

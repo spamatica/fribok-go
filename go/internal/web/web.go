@@ -371,7 +371,10 @@ func mergeNotice(res ledger.MergeResult) string {
 	if len(res.Skipped) > 0 {
 		parts = append(parts, "Fanns redan: "+list(res.Skipped))
 	}
-	parts = append(parts, fmt.Sprintf("Importerade verifikationer: %d. Nya konton: %d.",
+	if len(res.Budgets) > 0 {
+		parts = append(parts, "Budget från filen: "+list(res.Budgets))
+	}
+	parts = append(parts, fmt.Sprintf("Importerade verifikationer: %d. Nya konton: %d",
 		res.Vouchers, res.Accounts))
 	return strings.Join(parts, ". ") + "."
 }
