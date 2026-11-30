@@ -144,6 +144,7 @@ func TestNEAccountSetting(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	doc2.CompanyName += " (kopia)" // company names are unique
 	cid2, err := s.ImportSIE(ctx, doc2)
 	if err != nil {
 		t.Fatal(err)
