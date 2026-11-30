@@ -1,8 +1,9 @@
 # Handover: Fribok Go rewrite
 
-Status as of 2026-11-29 (last commit `0518740`, VAT report and settlement).
-Read `README.md` first for how the app works and which rules it enforces.
-This document covers what is left to do and in which order.
+Status as of 2026-11-30, after merging the `go-improvements` branch and
+extending its SIE merge. Read `README.md` first for how the app works and
+which rules it enforces. This document covers what is left to do and in
+which order.
 
 ## Goal
 The first goal is a program you can use to keep the books of a **förening**
@@ -13,21 +14,29 @@ and stock (see "Matching the Java version" below), and plain bookkeeping
 doesn't need any of that.
 
 ## What works today
-- Companies created from a chart template or imported from SIE 4. There are
-  ten built-in BAS charts: BAS 2026, K1 2018, K1 Mini and the old Java charts.
+- Companies created from a chart template or imported from SIE 4, with a
+  company form (SIE `#FTYP`). There are ten built-in BAS charts: BAS 2026,
+  K1 2018, K1 Mini and the old Java charts. Company names are unique, and an
+  import with a name that is taken asks for a new one. A company can be
+  deleted after a confirmation page.
+- Later years merged into an existing company from further SIE files.
 - Chart of accounts: enable accounts from the template, add custom accounts,
-  rename accounts, set an account's VAT box.
+  rename accounts, set an account's VAT box and NE row.
 - Vouchers: entry form with keyboard handling, correction vouchers, deleting
-  the latest voucher (kept in a log), gap-free numbering per series, and
-  period locks.
+  the latest voucher (nothing is kept of it), gap-free numbering per series,
+  and period locks.
 - Reports: vouchers in date order (grundbok), general ledger (huvudbok),
   trial balance, and income statement and balance sheet with the previous
-  year alongside. Print them from the browser; print styles are included.
+  year alongside (the income statement also with the budget). These four
+  have a PDF download; the other pages are printed from the browser.
 - VAT: the VAT return boxes per period, and booking the VAT settlement
   against 2650.
-- Year-end closing with a preview, opening balances for the next year, and a
-  lock on the closed year.
-- SIE 4 export.
+- NE appendix and simplified year-end for an enskild firma.
+- Budget per year, and opening balances for the first year.
+- Year-end closing by company form with a preview, opening balances for the
+  next year, and a lock on the closed year.
+- SIE 4 export, backup download, keyboard shortcuts in the menu, and
+  `start.sh` for desktop use.
 
 ## Part 1: usable for a förening and an enskild firma
 In priority order.
@@ -79,7 +88,7 @@ With items 1–6 done, the program is usable for a förening and for an
 enskild firma (the NE amounts are typed into Skatteverket's e-service).
 
 ## Part 2: other open items in the bookkeeping part
-These are also listed under "Not done yet" in `README.md`.
+`README.md`'s "Not done yet" has the shorter list of these.
 - **Journal report**: a printable list of vouchers (`SSVoucherListPrinter`).
   The Verifikationer page covers most of it today.
 - **VAT control report**: output VAT checked against the sales in boxes
@@ -97,9 +106,9 @@ These are also listed under "Not done yet" in `README.md`.
 - **Own report layouts** (`gui/ownreport`).
 - **Excel import and export** of the chart of accounts, vouchers and voucher
   templates (`importexport/excel`).
-- **Smaller items**: copying the enabled accounts from another company,
-  merging a second SIE file into an existing company, and PDF output (the
-  browser's print function works for now).
+- **Smaller items**: copying the enabled accounts from another company, and
+  PDFs of the VAT, NE, budget and opening balance pages (only the four
+  reports have one; the rest use the browser's print function).
 - **Authentication**: there is none, so keep the server on localhost. The
   Java version is a desktop app and never had a login, but a web app needs
   one before it listens anywhere else.
@@ -142,6 +151,15 @@ times its current size.
   the test run.
 - **BAS charts**: bas.se publishes them without a stated license for
   redistribution. Consider asking info@bas.se before a public release.
+- **Databases from the `go-improvements` branch alone**: that branch added
+  its migration (dropping `deleted_voucher`) at the position where this
+  branch's migrations now start. A database created by a build of that
+  branch before the merge would skip the template, VAT, company form, NE and
+  budget migrations. None existed when the branches were merged; if one
+  turns up, export it as SIE and import it into a fresh database.
+- **SIE merge**: accounts the company already has keep their NE row even
+  when the merged file has another `#SRU`, and a year that has a budget
+  keeps it even when the file's budget differs.
 
 ## Working conventions
 - Schema changes go in `migrations` in `internal/ledger/ledger.go`. Never
@@ -153,6 +171,10 @@ times its current size.
   In tests, check them with `wantInvalid`; the web layer shows them with
   status 422.
 - Tests: `go vet ./... && go test ./...`. Web tests use `newClient`,
-  `c.get`, `c.post`, `c.store` and `c.templateID(name)`.
+  `c.get`, `c.post`, `c.store`, `c.templateID(name)`, `c.importSmall()`,
+  `c.postSIE(path, file)` and `c.pdf(path)`. In PDF bytes the non-breaking
+  space is the WinAnsi byte `\xa0`.
+- Company names are unique, so a test that exports a company and imports it
+  again into the same store has to rename it first.
 - Commit subjects start with "Go rewrite: ", followed by a blank line and a
   wrapped body.
