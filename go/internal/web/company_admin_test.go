@@ -131,7 +131,7 @@ func TestMenuNameAndSettingsLink(t *testing.T) {
 	for _, want := range []string{
 		"<title>Verifikationer – Fribok-go</title>",
 		`<a class="brand" href="/">Fribok-go</a>`,
-		`<a href="/c/1/">Inställningar</a>`,
+		`<a href="/c/1/" data-shortcut="i" aria-keyshortcuts="I">Inställningar <kbd class="shortcut" aria-hidden="true">I</kbd></a>`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("page lacks %q", want)
@@ -139,11 +139,11 @@ func TestMenuNameAndSettingsLink(t *testing.T) {
 	}
 	// Inställningar is the last menu item.
 	nav := body[strings.Index(body, "<nav>"):strings.Index(body, "</nav>")]
-	if !strings.HasSuffix(strings.TrimSpace(nav), "Inställningar</a>") {
+	if !strings.HasSuffix(strings.TrimSpace(nav), "Inställningar <kbd class=\"shortcut\" aria-hidden=\"true\">I</kbd></a>") {
 		t.Errorf("Inställningar is not last in the menu:\n%s", nav)
 	}
 	_, body = c.get("/c/1/")
-	if !strings.Contains(body, `<a href="/c/1/" aria-current="page">Inställningar</a>`) {
+	if !strings.Contains(body, `aria-keyshortcuts="I" aria-current="page">Inställningar`) {
 		t.Error("Inställningar is not marked current on the company page")
 	}
 }

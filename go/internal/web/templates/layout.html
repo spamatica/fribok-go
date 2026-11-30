@@ -42,7 +42,7 @@
     <a href="/c/{{.Company.ID}}/balance" data-shortcut="b" aria-keyshortcuts="B"{{if active "balance"}} aria-current="page"{{end}}>Balansräkning <kbd class="shortcut" aria-hidden="true">B</kbd></a>
     <a href="/c/{{.Company.ID}}/vat" data-shortcut="m" aria-keyshortcuts="M"{{if active "vat"}} aria-current="page"{{end}}>Moms <kbd class="shortcut" aria-hidden="true">M</kbd></a>
     {{if eq .Company.Type "E"}}<a href="/c/{{.Company.ID}}/ne" data-shortcut="e" aria-keyshortcuts="E"{{if active "ne"}} aria-current="page"{{end}}>NE <kbd class="shortcut" aria-hidden="true">E</kbd></a>{{end}}
-    <a href="/c/{{.Company.ID}}/"{{if active ""}} aria-current="page"{{end}}>Inställningar</a>
+    <a href="/c/{{.Company.ID}}/" data-shortcut="i" aria-keyshortcuts="I"{{if active ""}} aria-current="page"{{end}}>Inställningar <kbd class="shortcut" aria-hidden="true">I</kbd></a>
   </nav>
 </header>
 <main>

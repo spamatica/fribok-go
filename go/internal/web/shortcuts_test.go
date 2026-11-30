@@ -77,6 +77,7 @@ func TestKeyboardShortcutMarkupAndScript(t *testing.T) {
 			`data-shortcut="r" aria-keyshortcuts="R"`,
 			`data-shortcut="b" aria-keyshortcuts="B"`,
 			`data-shortcut="m" aria-keyshortcuts="M"`,
+			`data-shortcut="i" aria-keyshortcuts="I"`,
 			`Kontoplan <kbd class="shortcut"`,
 			`Balansräkning <kbd class="shortcut"`,
 		},

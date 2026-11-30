@@ -143,9 +143,9 @@ printing.
 
 ## Keyboard shortcuts
 The menu uses single-letter shortcuts: Kontoplan K, Verifikationer V, Huvudbok
-H, Saldobalans S, Resultaträkning R, Balansräkning B, Moms M and (for an
-enskild firma) NE E. On the start page F
-opens Företag and K opens Kontoplansmallar, and on Verifikationer N opens "Ny
+H, Saldobalans S, Resultaträkning R, Balansräkning B, Moms M, (for an
+enskild firma) NE E and Inställningar I, the company page. On the start page
+F opens Företag and K opens Kontoplansmallar, and on Verifikationer N opens "Ny
 verifikation". Alt+Shift+letter also works as a fallback (plain Alt+letter is
 reserved by browser menus). The shortcuts are shown as small hints next to the
 links and are ignored while typing in a field or editor, or while focus is
