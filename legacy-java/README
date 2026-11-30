@@ -1,3 +1,7 @@
+NOTE: this is the legacy Java version of Fribok. It lives in legacy-java/;
+run all commands below from this directory. The maintained application is the
+Go version in the repository root (see ../README.md).
+
 Fribok is a project for a free accounting software developed in Java. This
 software includes the cycles of sale, purchasing, inventory and accounting.
 

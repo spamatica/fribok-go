@@ -75,7 +75,7 @@ func TestUnclassifiedAccountsAreKept(t *testing.T) {
 // With the real file (the year was closed with a voucher against 2069/8999)
 // the sheet must balance and the result must equal the file's #RES sum.
 func TestRealFile(t *testing.T) {
-	files, _ := filepath.Glob("../../../test_files/*.se")
+	files, _ := filepath.Glob("../../test_files/*.se")
 	if len(files) == 0 {
 		t.Skip("no SIE file in test_files")
 	}

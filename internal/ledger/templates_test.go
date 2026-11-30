@@ -230,7 +230,7 @@ func TestImportTemplateAndDelete(t *testing.T) {
 
 // With the real file: one template of 1213 accounts, 22 enabled.
 func TestRealFileTemplate(t *testing.T) {
-	files, _ := filepath.Glob("../../../test_files/*.se")
+	files, _ := filepath.Glob("../../test_files/*.se")
 	if len(files) == 0 {
 		t.Skip("no SIE file in test_files")
 	}

@@ -8,7 +8,7 @@ which order.
 ## Goal
 The first goal is a program you can use to keep the books of a **förening**
 (ideell förening) or an **enskild firma**. Matching everything the Java
-version does (`../src/main/java`) is a possible later goal, but nobody has
+version does (`legacy-java/src/main/java`) is a possible later goal, but nobody has
 decided on it yet. Most of the Java version's size is invoicing, purchasing
 and stock (see "Matching the Java version" below), and plain bookkeeping
 doesn't need any of that.
@@ -147,7 +147,7 @@ times its current size.
   accounts and the rounding account. This works for normal settlements but is
   a heuristic.
 - **Testing on real books**: the VAT report and closing are tested on made-up
-  data. Placing real SIE files in `../test_files/` (git-ignored) adds them to
+  data. Placing real SIE files in `test_files/` (git-ignored) adds them to
   the test run.
 - **BAS charts**: bas.se publishes them without a stated license for
   redistribution. Consider asking info@bas.se before a public release.

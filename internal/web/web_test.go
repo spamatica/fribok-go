@@ -15,7 +15,7 @@ import (
 )
 
 func TestImportAndBrowse(t *testing.T) {
-	files, _ := filepath.Glob("../../../test_files/*.se")
+	files, _ := filepath.Glob("../../test_files/*.se")
 	if len(files) == 0 {
 		t.Skip("no SIE file in test_files")
 	}

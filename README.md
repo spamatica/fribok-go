@@ -1,7 +1,7 @@
 # Fribok-go (Go rewrite of Fribok, work in progress)
 
-A small web UI for bookkeeping, built on SQLite. The Java application in the
-parent directory is the reference implementation.
+A small web UI for bookkeeping, built on SQLite. The original Java application
+lives in `legacy-java/` and is the reference implementation.
 
     go test ./...
     go run ./cmd/fribok            # http://127.0.0.1:8080, database in ./fribok.db
@@ -231,7 +231,7 @@ start it again with `-db` pointing at the copy (or copy it over
 `fribok.db`). Older copies are upgraded by the migrations when opened.
 
 ## Tests
-The ledger and web tests import any `*.se` file placed in `../test_files/`
+The ledger and web tests import any `*.se` file placed in `test_files/`
 (git-ignored, since it is real accounting data) and check the computed
 closing balances against the file's own `#UB`/`#RES` records.
 

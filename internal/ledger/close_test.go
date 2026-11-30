@@ -198,7 +198,7 @@ func TestCloseYearValidation(t *testing.T) {
 // In the real file the year was already closed by hand against 2069/8999, so
 // no result voucher may be added and the old result moves from 2069 to 2098.
 func TestCloseRealFileWithResultAlreadyBooked(t *testing.T) {
-	files, _ := filepath.Glob("../../../test_files/*.se")
+	files, _ := filepath.Glob("../../test_files/*.se")
 	if len(files) == 0 {
 		t.Skip("no SIE file in test_files")
 	}

@@ -5,3 +5,11 @@ test_files/
 
 # SIE exports uploaded to the project root (real accounting data)
 /*.se
+
+# Go build output and local caches
+/.gocache/
+/.gomodcache/
+/.gopath/
+/fribok
+/fribok.log
+/.fuse_hidden*

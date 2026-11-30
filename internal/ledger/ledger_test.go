@@ -49,11 +49,11 @@ func TestImportRejectsUnbalancedVoucher(t *testing.T) {
 	}
 }
 
-// TestRealFile imports the SIE file in ../../../test_files (if present) and
+// TestRealFile imports the SIE file in ../../test_files (if present) and
 // verifies that our computed balances match the #UB and #RES records of the
 // exporting program, which is a strong end-to-end check of parser and store.
 func TestRealFile(t *testing.T) {
-	files, _ := filepath.Glob("../../../test_files/*.se")
+	files, _ := filepath.Glob("../../test_files/*.se")
 	if len(files) == 0 {
 		t.Skip("no SIE file in test_files")
 	}
@@ -127,7 +127,7 @@ func TestRealFile(t *testing.T) {
 // TestExportRoundTrip imports the real file, exports it as SIE, parses the
 // export again and compares everything the store keeps.
 func TestExportRoundTrip(t *testing.T) {
-	files, _ := filepath.Glob("../../../test_files/*.se")
+	files, _ := filepath.Glob("../../test_files/*.se")
 	if len(files) == 0 {
 		t.Skip("no SIE file in test_files")
 	}
@@ -264,7 +264,7 @@ func TestGeneralLedger(t *testing.T) {
 // For the real file, every account's running balance must end at the closing
 // balance of the trial balance, and the entries must sum to the turnover.
 func TestGeneralLedgerRealFile(t *testing.T) {
-	files, _ := filepath.Glob("../../../test_files/*.se")
+	files, _ := filepath.Glob("../../test_files/*.se")
 	if len(files) == 0 {
 		t.Skip("no SIE file in test_files")
 	}
@@ -315,7 +315,7 @@ func TestGeneralLedgerRealFile(t *testing.T) {
 // The previous year of the real file has only #UB/#RES; they must be shown by
 // TrialBalance as imported closing balances.
 func TestImportedClosingBalancesOfEarlierYear(t *testing.T) {
-	files, _ := filepath.Glob("../../../test_files/*.se")
+	files, _ := filepath.Glob("../../test_files/*.se")
 	if len(files) == 0 {
 		t.Skip("no SIE file in test_files")
 	}
