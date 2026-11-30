@@ -117,6 +117,24 @@ var migrations = []string{
 	    start_date TEXT NOT NULL,
 	    end_date   TEXT NOT NULL
 	 );`,
+	// The company form as a SIE #FTYP code (AB, E, I, ...), '' if not set.
+	`ALTER TABLE company ADD COLUMN ftyp TEXT NOT NULL DEFAULT '';`,
+	// NE: an account's SRU code (NULL: the template's code or the NE default,
+	// '': none), and whether the company makes a simplified year-end
+	// (förenklat årsbokslut, K1); NULL: decided by the chart.
+	`ALTER TABLE account ADD COLUMN sru TEXT;
+	 ALTER TABLE company ADD COLUMN ne_simplified INTEGER;`,
+	// Budget per result account and month (period YYYYMM), debit positive
+	// like the balances (SIE #PBUDGET).
+	`CREATE TABLE budget (
+	    fiscal_year_id INTEGER NOT NULL REFERENCES fiscal_year(id) ON DELETE CASCADE,
+	    account        TEXT NOT NULL,
+	    period         TEXT NOT NULL,
+	    amount         INTEGER NOT NULL,
+	    PRIMARY KEY (fiscal_year_id, account, period)
+	 );`,
+	// Deleting a voucher is only for undoing a slip; no copy is kept.
+	`DROP TABLE IF EXISTS deleted_voucher;`,
 }
 
 func (s *Store) migrate() error {
@@ -152,16 +170,17 @@ type Company struct {
 	OrgNr    string
 	Currency string
 	KPType   string
+	Type     string // company form, a SIE #FTYP code such as AB, E or I; "" if not set
 	// TemplateID is the chart template the company's accounts come from, or 0.
 	TemplateID   int64
 	TemplateName string
 }
 
-const companyCols = `c.id, c.name, c.org_nr, c.currency, c.kp_type, COALESCE(c.template_id, 0), COALESCE(t.name, '')`
+const companyCols = `c.id, c.name, c.org_nr, c.currency, c.kp_type, c.ftyp, COALESCE(c.template_id, 0), COALESCE(t.name, '')`
 
 func scanCompany(sc interface{ Scan(...any) error }) (Company, error) {
 	var c Company
-	err := sc.Scan(&c.ID, &c.Name, &c.OrgNr, &c.Currency, &c.KPType, &c.TemplateID, &c.TemplateName)
+	err := sc.Scan(&c.ID, &c.Name, &c.OrgNr, &c.Currency, &c.KPType, &c.Type, &c.TemplateID, &c.TemplateName)
 	return c, err
 }
 
@@ -236,6 +255,7 @@ func accountTypeOf(number, typ string) string {
 // ImportSIE stores a parsed SIE document as a new company, atomically.
 // Every voucher must balance and fall within a fiscal year of the file.
 func (s *Store) ImportSIE(ctx context.Context, doc *sie.Document) (int64, error) {
+	doc.CompanyName = strings.TrimSpace(doc.CompanyName)
 	if doc.CompanyName == "" {
 		return 0, fmt.Errorf("SIE file has no #FNAMN company name")
 	}
@@ -248,9 +268,17 @@ func (s *Store) ImportSIE(ctx context.Context, doc *sie.Document) (int64, error)
 	}
 	defer tx.Rollback()
 
+	taken, err := companyNameTaken(ctx, tx, doc.CompanyName, 0)
+	if err != nil {
+		return 0, err
+	}
+	if taken {
+		return 0, invalid("Det finns redan ett företag med namnet %q. Välj ett annat namn.", doc.CompanyName)
+	}
+
 	res, err := tx.ExecContext(ctx,
-		`INSERT INTO company (name, org_nr, currency, kp_type) VALUES (?,?,?,?)`,
-		doc.CompanyName, doc.OrgNr, doc.Currency, doc.KPType)
+		`INSERT INTO company (name, org_nr, currency, kp_type, ftyp) VALUES (?,?,?,?,?)`,
+		doc.CompanyName, doc.OrgNr, doc.Currency, doc.KPType, strings.ToUpper(strings.TrimSpace(doc.CompanyType)))
 	if err != nil {
 		return 0, err
 	}
@@ -286,9 +314,12 @@ func (s *Store) ImportSIE(ctx context.Context, doc *sie.Document) (int64, error)
 		if !used[a.Number] {
 			continue
 		}
-		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO account (company_id, number, name, type) VALUES (?,?,?,?)`,
-			companyID, a.Number, a.Name, accountType(a)); err != nil {
+		// The file's #SRU is kept on the account when the template has another.
+		if _, err := tx.ExecContext(ctx, `
+INSERT INTO account (company_id, number, name, type, sru)
+VALUES (?1, ?2, ?3, ?4, CASE WHEN ?5 = '' OR ?5 = COALESCE((SELECT sru FROM template_account WHERE template_id = ?6 AND number = ?2), '')
+                             THEN NULL ELSE ?5 END)`,
+			companyID, a.Number, a.Name, accountType(a), strings.TrimSpace(a.SRU), tplID); err != nil {
 			return 0, fmt.Errorf("account %s: %w", a.Number, err)
 		}
 	}
@@ -305,6 +336,22 @@ func (s *Store) ImportSIE(ctx context.Context, doc *sie.Document) (int64, error)
 			`INSERT INTO opening_balance (fiscal_year_id, account, amount) VALUES (?,?,?)`,
 			id, b.Account, int64(b.Amount)); err != nil {
 			return 0, fmt.Errorf("#IB %d %s: %w", b.YearIndex, b.Account, err)
+		}
+	}
+
+	for _, b := range doc.Budget {
+		id, ok := yearID[b.YearIndex]
+		if !ok {
+			return 0, fmt.Errorf("#PBUDGET refers to unknown year %d", b.YearIndex)
+		}
+		if !known[b.Account] {
+			return 0, fmt.Errorf("#PBUDGET refers to undefined account %s", b.Account)
+		}
+		if _, err := tx.ExecContext(ctx, `
+INSERT INTO budget (fiscal_year_id, account, period, amount) VALUES (?,?,?,?)
+ON CONFLICT (fiscal_year_id, account, period) DO UPDATE SET amount = amount + excluded.amount`,
+			id, b.Account, b.Period, int64(b.Amount)); err != nil {
+			return 0, fmt.Errorf("#PBUDGET %d %s: %w", b.YearIndex, b.Account, err)
 		}
 	}
 
@@ -385,6 +432,9 @@ func usedAccounts(doc *sie.Document) map[string]bool {
 			used[b.Account] = true
 		}
 	}
+	for _, b := range doc.Budget {
+		used[b.Account] = true
+	}
 	return used
 }
 
@@ -414,6 +464,74 @@ func yearFor(years []sie.Year, date string) (int, bool) {
 		}
 	}
 	return 0, false
+}
+
+// companyNameKey normalises a company name so that differences in case or
+// whitespace do not allow two companies with the same name.
+func companyNameKey(name string) string {
+	return strings.ToLower(strings.Join(strings.Fields(name), " "))
+}
+
+// companyNameTaken reports whether another company already uses name.
+func companyNameTaken(ctx context.Context, q dbtx, name string, excludeID int64) (bool, error) {
+	key := companyNameKey(name)
+	rows, err := q.QueryContext(ctx, `SELECT id, name FROM company`)
+	if err != nil {
+		return false, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id int64
+		var other string
+		if err := rows.Scan(&id, &other); err != nil {
+			return false, err
+		}
+		if id != excludeID && companyNameKey(other) == key {
+			return true, nil
+		}
+	}
+	return false, rows.Err()
+}
+
+// CompanyNameTaken reports whether a company name is already in use.
+func (s *Store) CompanyNameTaken(ctx context.Context, name string) (bool, error) {
+	return companyNameTaken(ctx, s.db, name, 0)
+}
+
+// UniqueCompanyName returns base, or "base (2)", "base (3)" and so on, until
+// it finds a name no company uses.
+func (s *Store) UniqueCompanyName(ctx context.Context, base string) (string, error) {
+	base = strings.TrimSpace(base)
+	if base == "" {
+		base = "Företag"
+	}
+	for i := 1; i <= 1000; i++ {
+		name := base
+		if i > 1 {
+			name = fmt.Sprintf("%s (%d)", base, i)
+		}
+		taken, err := s.CompanyNameTaken(ctx, name)
+		if err != nil {
+			return "", err
+		}
+		if !taken {
+			return name, nil
+		}
+	}
+	return "", invalid("Kunde inte hitta ett ledigt företagsnamn")
+}
+
+// DeleteCompany removes a company and, through the foreign keys, its fiscal
+// years, accounts and vouchers.
+func (s *Store) DeleteCompany(ctx context.Context, companyID int64) error {
+	res, err := s.db.ExecContext(ctx, `DELETE FROM company WHERE id=?`, companyID)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return invalid("Företaget finns inte")
+	}
+	return nil
 }
 
 func (s *Store) Companies(ctx context.Context) ([]Company, error) {

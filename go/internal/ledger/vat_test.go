@@ -144,7 +144,7 @@ func TestVATReportAndSettlement(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Deleting the latest voucher, the settlement, frees the period again.
-	if _, err := s.DeleteLastVoucher(ctx, cid, v2.ID, "fel period"); err != nil {
+	if _, err := s.DeleteLastVoucher(ctx, cid, v2.ID); err != nil {
 		t.Fatal(err)
 	}
 	if r4, _ := s.VATReport(ctx, cid, fy.ID, "2026-01-01", "2026-06-30"); r4.SettleErr != "" || len(r4.Settled) != 0 {

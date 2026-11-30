@@ -239,6 +239,26 @@ func (s *Server) lockYear(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, fmt.Sprintf("/c/%d/", p.Company.ID), http.StatusSeeOther)
 }
 
+func (s *Server) setCompanyType(w http.ResponseWriter, r *http.Request) {
+	p, ok := s.load(w, r, false)
+	if !ok {
+		return
+	}
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "bad form", http.StatusBadRequest)
+		return
+	}
+	if err := s.store.SetCompanyType(r.Context(), p.Company.ID, r.PostForm.Get("ftyp")); err != nil {
+		if msg, ok := validationMsg(err); ok {
+			http.Error(w, msg, http.StatusUnprocessableEntity)
+			return
+		}
+		s.fail(w, err)
+		return
+	}
+	http.Redirect(w, r, fmt.Sprintf("/c/%d/", p.Company.ID), http.StatusSeeOther)
+}
+
 // sameOrigin rejects cross-site POSTs. The app has no login, so without this
 // any web page the user visits could post forms to localhost.
 func sameOrigin(next http.Handler) http.Handler {
@@ -356,11 +376,7 @@ func (s *Server) deleteVoucher(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	if err := r.ParseForm(); err != nil {
-		http.Error(w, "bad form", http.StatusBadRequest)
-		return
-	}
-	yearID, err := s.store.DeleteLastVoucher(r.Context(), p.Company.ID, vid, r.PostForm.Get("reason"))
+	yearID, err := s.store.DeleteLastVoucher(r.Context(), p.Company.ID, vid)
 	if err != nil {
 		if msg, ok := validationMsg(err); ok {
 			http.Error(w, msg, http.StatusUnprocessableEntity)
@@ -370,18 +386,5 @@ func (s *Server) deleteVoucher(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	http.Redirect(w, r, fmt.Sprintf("/c/%d/vouchers?year=%d&notice=%s", p.Company.ID, yearID,
-		url.QueryEscape("Verifikationen raderades och finns kvar i loggen över raderade verifikationer.")), http.StatusSeeOther)
-}
-
-func (s *Server) deletedVouchers(w http.ResponseWriter, r *http.Request) {
-	p, ok := s.load(w, r, false)
-	if !ok {
-		return
-	}
-	log, err := s.store.DeletedVouchers(r.Context(), p.Company.ID)
-	if err != nil {
-		s.fail(w, err)
-		return
-	}
-	s.render(w, "deleted.html", map[string]any{"P": p, "Log": log})
+		url.QueryEscape("Verifikationen raderades")), http.StatusSeeOther)
 }

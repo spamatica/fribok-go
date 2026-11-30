@@ -18,6 +18,13 @@
       {{range .VATBoxes}}<option value="{{.Code}}"{{if eq $.VATChoice .Code}} selected{{end}}>{{.Code}} – {{.Label}}</option>{{end}}
     </select></label>
     <br><span class="muted">Rutan i momsdeklarationen som kontot redovisas i (se Moms). Standard kommer från mallens momskod eller BAS-kontonumret.</span></p>
+  {{if .NERows}}<p><label>Rad i NE-bilagan
+    <select name="ne_row">
+      <option value="default"{{if eq .NEChoice "default"}} selected{{end}}>Standard ({{if .NE.Default}}{{.NE.Default}}{{if .NE.Check}}, kontrollera{{end}}{{else}}ingen rad{{end}})</option>
+      <option value="none"{{if eq .NEChoice "none"}} selected{{end}}>Ingen rad</option>
+      {{range .NERows}}<option value="{{.Row}}"{{if eq $.NEChoice .Row}} selected{{end}}>{{.Row}} – {{.Label}}</option>{{end}}
+    </select></label>
+    <br><span class="muted">Raden i NE-bilagan och det förenklade årsbokslutet (se NE). Standard följer BAS kopplingstabell; sparas som SRU-kod och följer med i SIE-exporten.</span></p>{{end}}
   <p><button class="primary">Spara</button> <a href="/c/{{.P.Company.ID}}/accounts?q={{.A.Number}}">Avbryt</a></p>
 </form>
 {{if .InUse}}<p class="muted">Kontot har bokföringar eller saldon: namnet kan ändras, men typen kan inte ändras och kontot kan inte inaktiveras eller tas bort.</p>

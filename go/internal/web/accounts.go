@@ -23,6 +23,7 @@ func validationMsg(err error) (string, bool) {
 
 type companyForm struct {
 	Name, OrgNr, Start, End string
+	Type                    string // company form (SIE #FTYP code)
 	TemplateID              int64
 	EnableAll               bool
 	// NewForm: a blank form, where the newest built-in template is preselected.
@@ -44,7 +45,8 @@ func (s *Server) showIndex(w http.ResponseWriter, r *http.Request, f companyForm
 		f.TemplateID = ts[0].ID
 	}
 	w.WriteHeader(status)
-	s.render(w, "index.html", map[string]any{"Companies": cs, "Templates": ts, "Error": errMsg, "Form": f})
+	s.render(w, "index.html", map[string]any{"Companies": cs, "Templates": ts, "Error": errMsg,
+		"Notice": r.URL.Query().Get("notice"), "Form": f})
 }
 
 func defaultCompanyForm() companyForm {
@@ -58,7 +60,12 @@ func (s *Server) createCompany(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	f := companyForm{Name: r.PostForm.Get("name"), OrgNr: r.PostForm.Get("orgnr"),
-		Start: r.PostForm.Get("start"), End: r.PostForm.Get("end"), EnableAll: r.PostForm.Get("enable") == "all"}
+		Start: r.PostForm.Get("start"), End: r.PostForm.Get("end"), EnableAll: r.PostForm.Get("enable") == "all",
+		Type: r.PostForm.Get("ftyp")}
+	if !ledger.ValidCompanyType(f.Type) {
+		s.showIndex(w, r, f, "Okänd företagsform", http.StatusUnprocessableEntity)
+		return
+	}
 	if c := r.PostForm.Get("template"); c != "" {
 		id, err := strconv.ParseInt(c, 10, 64)
 		if err != nil {
@@ -75,6 +82,10 @@ func (s *Server) createCompany(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.showIndex(w, r, f, msg, http.StatusUnprocessableEntity)
+		return
+	}
+	if err := s.store.SetCompanyType(r.Context(), id, f.Type); err != nil {
+		s.fail(w, err)
 		return
 	}
 	http.Redirect(w, r, fmt.Sprintf("/c/%d/", id), http.StatusSeeOther)
@@ -195,6 +206,10 @@ type accountEditPage struct {
 	VAT        ledger.AccountVAT
 	VATChoice  string // "default", "none" or a box code
 	VATBoxes   []ledger.VATBox
+	// The NE row, shown for an enskild firma.
+	NE       ledger.AccountNE
+	NEChoice string // "default", "none" or a row such as B9
+	NERows   []ledger.NERow
 }
 
 func (s *Server) showAccountEdit(w http.ResponseWriter, r *http.Request, p page, a ledger.Account, errMsg string, status int) {
@@ -217,6 +232,27 @@ func (s *Server) showAccountEdit(w http.ResponseWriter, r *http.Request, p page,
 		pg.VATChoice = "none"
 	default:
 		pg.VATChoice = pg.VAT.Box
+	}
+	if p.Company.Type == "E" {
+		for _, r := range ledger.NERows {
+			if r.Row != "R11" {
+				pg.NERows = append(pg.NERows, r)
+			}
+		}
+		if pg.NE, err = s.store.AccountNERow(r.Context(), p.Company.ID, a.Number); err != nil {
+			s.fail(w, err)
+			return
+		}
+		switch {
+		case r.Method == http.MethodPost:
+			pg.NEChoice = r.PostForm.Get("ne_row")
+		case !pg.NE.Explicit:
+			pg.NEChoice = "default"
+		case pg.NE.Row == "":
+			pg.NEChoice = "none"
+		default:
+			pg.NEChoice = pg.NE.Row
+		}
 	}
 	for _, row := range chart {
 		if row.Number == a.Number {
@@ -259,9 +295,16 @@ func (s *Server) updateAccount(w http.ResponseWriter, r *http.Request) {
 		s.showAccountEdit(w, r, p, typed, "Okänd momsruta", http.StatusUnprocessableEntity)
 		return
 	}
+	if !ledger.ValidNEChoice(r.PostForm.Get("ne_row")) {
+		s.showAccountEdit(w, r, p, typed, "Okänd rad i NE-bilagan", http.StatusUnprocessableEntity)
+		return
+	}
 	err = s.store.UpdateAccount(r.Context(), p.Company.ID, a.Number, typed.Name, typed.Type)
 	if err == nil && r.PostForm.Has("vat_box") {
 		err = s.store.SetAccountVATBox(r.Context(), p.Company.ID, a.Number, r.PostForm.Get("vat_box"))
+	}
+	if err == nil && r.PostForm.Has("ne_row") {
+		err = s.store.SetAccountNERow(r.Context(), p.Company.ID, a.Number, r.PostForm.Get("ne_row"))
 	}
 	if err != nil {
 		msg, ok := validationMsg(err)

@@ -23,14 +23,19 @@ func (s *Store) Export(ctx context.Context, companyID int64) (*sie.Document, err
 		OrgNr:       c.OrgNr,
 		Currency:    c.Currency,
 		KPType:      c.KPType,
+		CompanyType: c.Type,
 	}
 	accounts, err := s.Accounts(ctx, companyID)
 	if err != nil {
 		return nil, err
 	}
+	srus, err := accountSRUs(ctx, s.db, companyID, c.Type)
+	if err != nil {
+		return nil, err
+	}
 	isBalance := map[string]bool{}
 	for _, a := range accounts {
-		doc.Accounts = append(doc.Accounts, sie.Account{Number: a.Number, Name: a.Name, Type: a.Type})
+		doc.Accounts = append(doc.Accounts, sie.Account{Number: a.Number, Name: a.Name, Type: a.Type, SRU: srus[a.Number]})
 		isBalance[a.Number] = a.Type == "T" || a.Type == "S"
 	}
 	years, err := s.Years(ctx, companyID)
@@ -72,6 +77,24 @@ func (s *Store) Export(ctx context.Context, companyID int64) (*sie.Document, err
 			} else {
 				doc.Res = append(doc.Res, b)
 			}
+		}
+
+		bud, err := s.db.QueryContext(ctx,
+			`SELECT period, account, amount FROM budget WHERE fiscal_year_id=? AND amount <> 0 ORDER BY period, account`, y.ID)
+		if err != nil {
+			return nil, err
+		}
+		for bud.Next() {
+			b := sie.PeriodBalance{YearIndex: y.Index}
+			if err := bud.Scan(&b.Period, &b.Account, &b.Amount); err != nil {
+				bud.Close()
+				return nil, err
+			}
+			doc.Budget = append(doc.Budget, b)
+		}
+		bud.Close()
+		if err := bud.Err(); err != nil {
+			return nil, err
 		}
 
 		vs, err := s.Vouchers(ctx, y.ID)

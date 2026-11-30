@@ -1,7 +1,13 @@
 {{template "head" "Avsluta räkenskapsår"}}
 {{template "nav" .P}}
 <h1>Avsluta räkenskapsår</h1>
+<div class="info">
+  <p><strong>Avsluta året används när du går vidare till nästa räkenskapsår.</strong> Det bokför årets resultat om det inte redan är bokfört, skapar eller återanvänder nästa år, skriver nästa års ingående balanser och låser året.</p>
+  <p class="muted">Det går inte att ångra. Importerade år är inte automatiskt låsta: vill du bara hindra ändringar i ett äldre år, använd <a href="/c/{{.P.Company.ID}}/#lock">Lås period</a> i stället. Det ändrar inte nästa års ingående balanser.</p>
+</div>
 {{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+{{if not .P.Company.Type}}<p class="muted">Ingen företagsform är angiven, så förslaget utgår från aktiebolag. Ange företagsformen på <a href="/c/{{.P.Company.ID}}/">företagssidan</a> för rätt konton (till exempel 2019 och 2010 för enskild firma, 2069 och 2068 för ideell förening).</p>
+{{else if or (eq .P.Company.Type "HB") (eq .P.Company.Type "KB")}}<p class="muted">I ett handels- eller kommanditbolag fördelas resultatet på delägarna (2019, 2029 …). Boka fördelningen med en egen verifikation och ange här kontot för delägarnas resultat och kontot det förs över till.</p>{{end}}
 <form method="get" action="/c/{{.P.Company.ID}}/close">
   <input type="hidden" name="year" value="{{.YearID}}">
   <p>
@@ -11,7 +17,13 @@
   </p>
 </form>
 {{if .Planned}}
-<h2>{{.Plan.Year.Start}} – {{.Plan.Year.End}}</h2>
+<h2>Förhandsgranskning: {{.Plan.Year.Start}} – {{.Plan.Year.End}}</h2>
+{{if .Plan.NextExists}}
+<div class="warning">
+  <p><strong>Nästa räkenskapsår finns redan.</strong> Avslutet ersätter dess ingående balanser med balanserna längst ned på sidan. Om nästa år redan är importerat eller påbörjat ändras dess siffror.</p>
+  {{if not .Plan.Result}}<p>Årets resultat är redan bokfört. Behöver du bara göra året read-only? Använd <a href="/c/{{.P.Company.ID}}/#lock">Lås period</a> i stället för att avsluta året.</p>{{end}}
+</div>
+{{end}}
 <ul>
   {{if .Plan.Result}}<li>Årets resultat <strong>{{kr .Plan.Result}}</strong> bokförs som verifikation i serie BS den {{.Plan.Year.End}}: 8999 mot {{.Plan.ResultAccount}}.</li>
   {{else}}<li>Årets resultat är redan bokfört, ingen resultatverifikation behövs.</li>{{end}}
@@ -28,7 +40,7 @@
   <td class="n">{{if lt .Amount 0}}{{kr (neg .Amount)}}{{end}}</td></tr>{{end}}
 </tbody>
 </table>
-<p class="muted">Årets resultat enligt kontot {{.Plan.ResultAccount}} flyttas till {{.Plan.CarryAccount}}.</p>
+<p class="muted">Årets resultat enligt kontot {{.Plan.ResultAccount}} flyttas till {{.Plan.CarryAccount}}.{{if .Plan.Merged}} Även saldona på {{range $i, $a := .Plan.Merged}}{{if $i}}, {{end}}{{$a}}{{end}} (egna uttag och insättningar) förs över till {{.Plan.CarryAccount}}.{{end}}</p>
 <form method="post" action="/c/{{.P.Company.ID}}/close">
   <input type="hidden" name="year" value="{{.YearID}}">
   <input type="hidden" name="result" value="{{.Result}}">

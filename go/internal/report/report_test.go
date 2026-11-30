@@ -178,3 +178,30 @@ func TestPreviousYearColumn(t *testing.T) {
 		t.Error("HasPrev without a previous year")
 	}
 }
+
+func TestBudgetColumn(t *testing.T) {
+	cur := []ledger.TrialRow{row("3010", "Försäljning", -100_00), row("5010", "Hyra", 50_00)}
+	budget := map[string]money.Ore{"3010": -120_00, "5010": 40_00, "6110": 5_00}
+	is := IncomeStatementBudget(cur, nil, budget, map[string]string{"6110": "Kontorsmateriel"})
+	if !is.HasBudget || is.Result != 50_00 || is.BudgetResult != 75_00 {
+		t.Errorf("result %s, budget %s", is.Result, is.BudgetResult)
+	}
+	var found bool
+	for _, l := range is.Lines {
+		switch {
+		case l.Account == "6110":
+			found = true
+			if l.Amount != 0 || l.Budget != -5_00 || l.Label != "Kontorsmateriel" {
+				t.Errorf("budget-only account: %+v", l)
+			}
+		case l.Label == "Rörelsens intäkter" && l.Budget != 120_00:
+			t.Errorf("budgeted income %s", l.Budget)
+		}
+	}
+	if !found {
+		t.Error("account with only a budget is missing")
+	}
+	if IncomeStatement(cur, nil).HasBudget {
+		t.Error("HasBudget without a budget")
+	}
+}

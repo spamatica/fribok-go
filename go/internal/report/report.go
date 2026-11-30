@@ -27,16 +27,21 @@ type Line struct {
 	Label   string
 	Amount  money.Ore
 	Prev    money.Ore // the previous year, if the statement has one
+	Budget  money.Ore // the year's budget, if the statement has one
 }
 
 type Statement struct {
 	Title   string
 	Lines   []Line
 	HasPrev bool
+	// HasBudget: the income statement has a budget column.
+	HasBudget bool
 	// Result is the year's result: income minus costs (positive is profit).
 	Result money.Ore
 	// PrevResult is the same for the previous year.
 	PrevResult money.Ore
+	// BudgetResult is the budgeted result.
+	BudgetResult money.Ore
 	// Check must be zero: assets minus equity, provisions and liabilities
 	// (including the calculated result). Only set on the balance sheet.
 	Check money.Ore
@@ -59,10 +64,10 @@ func number(acct string) int {
 	return n
 }
 
-// pair is an account with its closing balance in both years.
+// pair is an account with its closing balance in both years, and its budget.
 type pair struct {
-	Account, Name string
-	Cur, Prev     money.Ore
+	Account, Name  string
+	Cur, Prev, Bud money.Ore
 }
 
 // merge joins the two trial balances on account number.
@@ -84,10 +89,11 @@ func merge(cur, prev []ledger.TrialRow) []pair {
 	return out
 }
 
-// amount is a pair of sums, for the current and the previous year.
-type amount struct{ cur, prev money.Ore }
+// amount is a set of sums: the current year, the previous year and the
+// budget.
+type amount struct{ cur, prev, bud money.Ore }
 
-func (a amount) plus(b amount) amount { return amount{a.cur + b.cur, a.prev + b.prev} }
+func (a amount) plus(b amount) amount { return amount{a.cur + b.cur, a.prev + b.prev, a.bud + b.bud} }
 
 type builder struct {
 	rows  []pair
@@ -114,9 +120,9 @@ func (b *builder) collect(title string, match func(int) bool) amount {
 			continue
 		}
 		b.used[i] = true
-		if r.Cur != 0 || r.Prev != 0 {
+		if r.Cur != 0 || r.Prev != 0 || r.Bud != 0 {
 			rows = append(rows, r)
-			sum = sum.plus(amount{b.sign * r.Cur, b.sign * r.Prev})
+			sum = sum.plus(amount{b.sign * r.Cur, b.sign * r.Prev, b.sign * r.Bud})
 		}
 	}
 	if len(rows) == 0 {
@@ -125,14 +131,14 @@ func (b *builder) collect(title string, match func(int) bool) amount {
 	b.lines = append(b.lines, Line{Kind: Heading, Label: title})
 	for _, r := range rows {
 		b.lines = append(b.lines, Line{Kind: Account, Account: r.Account, Label: r.Name,
-			Amount: b.sign * r.Cur, Prev: b.sign * r.Prev})
+			Amount: b.sign * r.Cur, Prev: b.sign * r.Prev, Budget: b.sign * r.Bud})
 	}
-	b.lines = append(b.lines, Line{Kind: Subtotal, Label: "Summa " + lower(title), Amount: sum.cur, Prev: sum.prev})
+	b.lines = append(b.lines, Line{Kind: Subtotal, Label: "Summa " + lower(title), Amount: sum.cur, Prev: sum.prev, Budget: sum.bud})
 	return sum
 }
 
 func (b *builder) total(label string, a amount) amount {
-	b.lines = append(b.lines, Line{Kind: Total, Label: label, Amount: a.cur, Prev: a.prev})
+	b.lines = append(b.lines, Line{Kind: Total, Label: label, Amount: a.cur, Prev: a.prev, Budget: a.bud})
 	return a
 }
 
@@ -162,8 +168,32 @@ func lower(s string) string {
 // Account 8999 ("Årets resultat", the closing account) is excluded; the
 // result is calculated from the other result accounts.
 func IncomeStatement(cur, prev []ledger.TrialRow) Statement {
+	return IncomeStatementBudget(cur, prev, nil, nil)
+}
+
+// IncomeStatementBudget is IncomeStatement with a budget column: budget is
+// each account's budget for the year (debit positive), names gives the names
+// of accounts that have a budget but no amounts. A nil budget gives no
+// column.
+func IncomeStatementBudget(cur, prev []ledger.TrialRow, budget map[string]money.Ore, names map[string]string) Statement {
+	merged := merge(cur, prev)
+	seen := map[string]bool{}
+	for i, r := range merged {
+		merged[i].Bud = budget[r.Account]
+		seen[r.Account] = true
+	}
+	added := false
+	for a, v := range budget {
+		if !seen[a] {
+			merged = append(merged, pair{Account: a, Name: names[a], Bud: v})
+			added = true
+		}
+	}
+	if added {
+		sort.SliceStable(merged, func(i, j int) bool { return merged[i].Account < merged[j].Account })
+	}
 	var pl []pair
-	for _, r := range merge(cur, prev) {
+	for _, r := range merged {
 		if n := number(r.Account); n >= 3000 && n <= 8999 && r.Account != "8999" {
 			pl = append(pl, r)
 		}
@@ -188,8 +218,8 @@ func IncomeStatement(cur, prev []ledger.TrialRow) Statement {
 	tax := b.group("Skatt", 8900, 8998)
 	rest := b.collect("Ej klassificerade konton", func(int) bool { return true })
 	result := b.total("Årets resultat", afterFin.plus(disp).plus(tax).plus(rest))
-	return Statement{Title: "Resultaträkning", Lines: b.lines, HasPrev: prev != nil,
-		Result: result.cur, PrevResult: result.prev}
+	return Statement{Title: "Resultaträkning", Lines: b.lines, HasPrev: prev != nil, HasBudget: budget != nil,
+		Result: result.cur, PrevResult: result.prev, BudgetResult: result.bud}
 }
 
 // BalanceSheet shows assets as debit balances and equity and liabilities as
@@ -208,7 +238,7 @@ func BalanceSheet(cur, prev []ledger.TrialRow) Statement {
 		case n >= 2000 && n <= 2999:
 			eql = append(eql, r)
 		default:
-			plSum = plSum.plus(amount{r.Cur, r.Prev})
+			plSum = plSum.plus(amount{cur: r.Cur, prev: r.Prev})
 		}
 	}
 
@@ -227,7 +257,7 @@ func BalanceSheet(cur, prev []ledger.TrialRow) Statement {
 
 	e := newBuilder(eql, -1)
 	equity := e.group("Eget kapital", 2000, 2099)
-	calc := amount{-plSum.cur, -plSum.prev}
+	calc := amount{cur: -plSum.cur, prev: -plSum.prev}
 	if calc != (amount{}) {
 		e.lines = append(e.lines,
 			Line{Kind: Heading, Label: "Beräknat resultat"},

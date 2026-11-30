@@ -59,8 +59,8 @@ func createTemplate(ctx context.Context, q dbtx, name, kpType string, accounts [
 			nm = num
 		}
 		if _, err := q.ExecContext(ctx,
-			`INSERT INTO template_account (template_id, number, name, type) VALUES (?,?,?,?)`,
-			id, num, nm, accountType(a)); err != nil {
+			`INSERT INTO template_account (template_id, number, name, type, sru) VALUES (?,?,?,?,?)`,
+			id, num, nm, accountType(a), strings.TrimSpace(a.SRU)); err != nil {
 			return 0, invalid("Konto %s förekommer flera gånger i kontoplanen", num)
 		}
 	}

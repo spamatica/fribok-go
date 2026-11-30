@@ -26,6 +26,9 @@ func Write(w io.Writer, doc *Document, gen time.Time) error {
 	if doc.OrgNr != "" {
 		p("#ORGNR %s", doc.OrgNr)
 	}
+	if doc.CompanyType != "" {
+		p("#FTYP %s", doc.CompanyType)
+	}
 	if doc.Currency != "" {
 		p("#VALUTA %s", doc.Currency)
 	}
@@ -46,6 +49,11 @@ func Write(w io.Writer, doc *Document, gen time.Time) error {
 			p("#KTYP %s %s", a.Number, a.Type)
 		}
 	}
+	for _, a := range doc.Accounts {
+		if a.SRU != "" {
+			p("#SRU %s %s", a.Number, a.SRU)
+		}
+	}
 	p("")
 	for _, set := range []struct {
 		label string
@@ -61,6 +69,20 @@ func Write(w io.Writer, doc *Document, gen time.Time) error {
 		for _, bal := range bals {
 			p("%s %d %s %s", set.label, bal.YearIndex, bal.Account, bal.Amount)
 		}
+	}
+	budget := append([]PeriodBalance(nil), doc.Budget...)
+	sort.SliceStable(budget, func(i, j int) bool {
+		a, b := budget[i], budget[j]
+		if a.YearIndex != b.YearIndex {
+			return a.YearIndex > b.YearIndex
+		}
+		if a.Period != b.Period {
+			return a.Period < b.Period
+		}
+		return a.Account < b.Account
+	})
+	for _, b := range budget {
+		p("#PBUDGET %d %s %s {} %s", b.YearIndex, b.Period, b.Account, b.Amount)
 	}
 	p("")
 	for _, v := range doc.Vouchers {

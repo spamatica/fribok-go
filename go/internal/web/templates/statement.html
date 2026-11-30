@@ -2,14 +2,17 @@
 {{template "nav" .P}}
 <h1>{{.S.Title}}</h1>
 {{template "yearpicker" .}}
+<p class="pdf"><a href="/c/{{.P.Company.ID}}/{{.Path}}.pdf?year={{.P.Year.ID}}">Ladda ner PDF</a></p>
 <table>
-<thead><tr><th colspan="2"></th><th class="n">{{.P.Year.End}}</th>{{if .S.HasPrev}}<th class="n">{{.Prev.End}}</th>{{end}}</tr></thead>
+<thead><tr><th colspan="2"></th><th class="n">{{.P.Year.End}}</th>{{if .S.HasBudget}}<th class="n">Budget</th><th class="n">Avvikelse</th><th class="n">Av budget</th>{{end}}{{if .S.HasPrev}}<th class="n">{{.Prev.End}}</th>{{end}}</tr></thead>
 {{range .S.Lines}}
-  {{if eq .Kind 0}}<tr class="head"><td colspan="4">{{.Label}}</td></tr>
+  {{if eq .Kind 0}}<tr class="head"><td colspan="7">{{.Label}}</td></tr>
   {{else}}<tr class="{{if eq .Kind 2}}sub{{else if eq .Kind 3}}tot{{end}}">
     <td{{if eq .Kind 1}} class="ind"{{end}}>{{.Account}}</td><td>{{.Label}}</td>
-    <td class="n">{{kr .Amount}}</td>{{if $.S.HasPrev}}<td class="n">{{kr .Prev}}</td>{{end}}</tr>{{end}}
+    <td class="n">{{kr .Amount}}</td>{{if $.S.HasBudget}}<td class="n">{{kr .Budget}}</td><td class="n">{{kr (sub .Amount .Budget)}}</td><td class="n">{{pct .Amount .Budget}}</td>{{end}}{{if $.S.HasPrev}}<td class="n">{{kr .Prev}}</td>{{end}}</tr>{{end}}
 {{else}}<tr><td class="muted">Inga bokförda belopp för året.</td></tr>{{end}}
 </table>
+{{if .S.HasBudget}}<p class="muted">Avvikelse är utfall minus budget: ett negativt belopp är en lägre intäkt eller en högre kostnad än budgeterat. <a class="noprint" href="/c/{{.P.Company.ID}}/budget?year={{.P.Year.ID}}">Ändra budgeten</a></p>
+{{else if eq .Path "income"}}<p class="muted noprint"><a href="/c/{{.P.Company.ID}}/budget?year={{.P.Year.ID}}">Lägg upp en budget</a> för att jämföra med den här.</p>{{end}}
 {{if .S.Check}}<p class="error">Balansräkningen balanserar inte: differens {{kr .S.Check}}</p>{{end}}
 {{template "foot"}}

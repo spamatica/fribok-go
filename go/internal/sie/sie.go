@@ -26,11 +26,13 @@ type Document struct {
 	OrgNr       string
 	Currency    string
 	KPType      string // chart of accounts type, e.g. EUBAS97
+	CompanyType string // #FTYP, e.g. AB, E (enskild näringsidkare), I (ideell förening)
 	Years       []Year
 	Accounts    []Account
-	IB          []Balance // opening balances
-	UB          []Balance // closing balances
-	Res         []Balance // results (for P&L accounts)
+	IB          []Balance       // opening balances
+	UB          []Balance       // closing balances
+	Res         []Balance       // results (for P&L accounts)
+	Budget      []PeriodBalance // #PBUDGET without objects
 	Vouchers    []Voucher
 }
 
@@ -44,10 +46,19 @@ type Account struct {
 	Number string
 	Name   string
 	Type   string // T, S, K, I from #KTYP, or empty
+	SRU    string // tax return field code from #SRU, or empty
 }
 
 type Balance struct {
 	YearIndex int
+	Account   string
+	Amount    money.Ore
+}
+
+// PeriodBalance is an amount for one account and month (#PBUDGET).
+type PeriodBalance struct {
+	YearIndex int
+	Period    string // YYYYMM
 	Account   string
 	Amount    money.Ore
 }
@@ -181,6 +192,11 @@ func Parse(r io.Reader) (*Document, error) {
 				return nil, err
 			}
 			doc.Currency = args[0]
+		case "#FTYP":
+			if err := need(1); err != nil {
+				return nil, err
+			}
+			doc.CompanyType = args[0]
 		case "#KPTYP":
 			if err := need(1); err != nil {
 				return nil, err
@@ -207,6 +223,15 @@ func Parse(r io.Reader) (*Document, error) {
 				return nil, err
 			}
 			doc.Accounts = append(doc.Accounts, Account{Number: args[0], Name: args[1]})
+		case "#SRU":
+			if err := need(2); err != nil {
+				return nil, err
+			}
+			for i := range doc.Accounts {
+				if doc.Accounts[i].Number == args[0] {
+					doc.Accounts[i].SRU = args[1]
+				}
+			}
 		case "#KTYP":
 			if err := need(2); err != nil {
 				return nil, err
@@ -237,6 +262,27 @@ func Parse(r io.Reader) (*Document, error) {
 			default:
 				doc.Res = append(doc.Res, b)
 			}
+		case "#PBUDGET":
+			// #PBUDGET årsnr period konto {objekt} saldo [kvantitet]. Budgets
+			// per object (result unit, project) are skipped for now.
+			if err := need(5); err != nil {
+				return nil, err
+			}
+			if strings.TrimSpace(args[3]) != "" {
+				continue
+			}
+			idx, err := strconv.Atoi(args[0])
+			if err != nil {
+				return nil, fail("bad year index %q", args[0])
+			}
+			if len(args[1]) != 6 || !isDigits(args[1]) {
+				return nil, fail("bad period %q", args[1])
+			}
+			amt, err := money.Parse(args[4])
+			if err != nil {
+				return nil, fail("%v", err)
+			}
+			doc.Budget = append(doc.Budget, PeriodBalance{YearIndex: idx, Period: args[1], Account: args[2], Amount: amt})
 		case "#VER":
 			// #VER serie vernr verdatum vertext [regdatum] [sign]
 			if err := need(3); err != nil {
@@ -251,7 +297,7 @@ func Parse(r io.Reader) (*Document, error) {
 				cur.Text = args[3]
 			}
 		default:
-			// #FLAGGA, #FORMAT, #GEN, #ADRESS, #DIM, #OBJEKT, #SRU, #KSUMMA ...
+			// #FLAGGA, #FORMAT, #GEN, #ADRESS, #DIM, #OBJEKT, #KSUMMA ...
 		}
 	}
 	if cur != nil || inBlock {
@@ -269,6 +315,15 @@ func decode(raw []byte) (string, error) {
 		return "", err
 	}
 	return string(out), nil
+}
+
+func isDigits(s string) bool {
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return s != ""
 }
 
 func hasHighBytes(b []byte) bool {
