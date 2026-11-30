@@ -155,8 +155,9 @@ times its current size.
   its migration (dropping `deleted_voucher`) at the position where this
   branch's migrations now start. A database created by a build of that
   branch before the merge would skip the template, VAT, company form, NE and
-  budget migrations. None existed when the branches were merged; if one
-  turns up, export it as SIE and import it into a fresh database.
+  budget migrations. None existed when the branches were merged. If one
+  turns up, export it as SIE and import it into a fresh database (see the
+  note on old databases under "Working conventions").
 - **SIE merge**: accounts the company already has keep their NE row even
   when the merged file has another `#SRU`, and a year that has a budget
   keeps it even when the file's budget differs.
@@ -164,6 +165,11 @@ times its current size.
 ## Working conventions
 - Schema changes go in `migrations` in `internal/ledger/ledger.go`. Never
   edit `schema.sql`.
+- Until the first versioned release, keeping old databases working is not a
+  requirement while development is this active. Data is moved between
+  versions by exporting and importing SIE. Migrations still have to work
+  from an empty database. Upgrading databases in place starts to matter with
+  the first release.
 - Amounts are integer öre (`internal/money`), debit positive.
   `money.Format` uses U+00A0 (non-breaking space) as the thousands separator,
   so tests write it as ` `.
