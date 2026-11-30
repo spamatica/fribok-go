@@ -56,6 +56,14 @@ func (s *Server) newVoucherForm(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	// A closed (fully locked) year takes no more vouchers: say so at once
+	// instead of after the form has been filled in.
+	if y := p.Year; y.LockedUntil != "" && y.LockedUntil >= y.End {
+		msg := fmt.Sprintf("Räkenskapsåret %s – %s är avslutat och låst, så det går inte att bokföra något nytt i det. Välj ett öppet räkenskapsår.", y.Start, y.End)
+		q := url.Values{"year": {strconv.FormatInt(y.ID, 10)}, "error": {msg}}
+		http.Redirect(w, r, fmt.Sprintf("/c/%d/vouchers?%s", p.Company.ID, q.Encode()), http.StatusSeeOther)
+		return
+	}
 	f := voucherForm{P: p, YearID: p.Year.ID, Series: "V", Date: defaultDate(p.Year),
 		Notice: r.URL.Query().Get("notice")}
 	// ?copy=<voucher id> prefills the form from an existing voucher, used
@@ -289,6 +297,13 @@ type closePage struct {
 	Carry   string
 	Error   string
 	Planned bool // a plan could be computed
+	Guide   ledger.CloseGuide
+	// Missing lists the result and carry accounts that are not in the chart
+	// yet; the page then asks whether to add them before anything else.
+	Missing []ledger.NewAccount
+	// Submitted is set when the user chose the accounts (preview button or
+	// a post), as opposed to the first visit with the proposed ones.
+	Submitted bool
 }
 
 // closeYear serves the preview (GET) and the execution (POST) of year-end
@@ -325,6 +340,40 @@ func (s *Server) closeYear(w http.ResponseWriter, r *http.Request) {
 		}
 		if cp.Carry == "" {
 			cp.Carry = dc
+		}
+	}
+
+	cp.Guide = ledger.CloseGuideFor(p.Company.Type)
+
+	// Accounts that are not in the chart are only added after the user agrees.
+	if r.Method == http.MethodPost && get("addaccounts") == "yes" {
+		if _, err := s.store.AddCloseAccounts(r.Context(), p.Company.ID, cp.Result, cp.Carry); err != nil {
+			var ve *ledger.ValidationError
+			if !errors.As(err, &ve) {
+				s.fail(w, err)
+				return
+			}
+			cp.Error = ve.Msg
+		} else {
+			q := url.Values{"year": {strconv.FormatInt(yearID, 10)}, "result": {cp.Result}, "carry": {cp.Carry}}
+			http.Redirect(w, r, fmt.Sprintf("/c/%d/close?%s", p.Company.ID, q.Encode()), http.StatusSeeOther)
+			return
+		}
+	}
+	if cp.Error == "" {
+		missing, err := s.store.MissingCloseAccounts(r.Context(), p.Company.ID, cp.Result, cp.Carry)
+		if err != nil {
+			s.fail(w, err)
+			return
+		}
+		if len(missing) > 0 {
+			cp.Missing = missing
+			cp.Submitted = r.Method == http.MethodPost || r.URL.Query().Has("result") || r.URL.Query().Has("carry")
+			if cp.Submitted {
+				w.WriteHeader(http.StatusUnprocessableEntity)
+			}
+			s.render(w, "close.html", cp)
+			return
 		}
 	}
 

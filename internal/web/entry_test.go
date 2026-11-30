@@ -266,6 +266,19 @@ func TestCloseYearFlow(t *testing.T) {
 	if !strings.Contains(vs, "BS1") {
 		t.Errorf("closing voucher missing:\n%s", vs)
 	}
+	// A closed year takes no new vouchers: the button is refused at once.
+	req, _ = http.NewRequest("GET", c.base+"/c/1/vouchers/new?year=1", nil)
+	code, _, h = c.do(req)
+	if code != http.StatusSeeOther || !strings.Contains(h.Get("Location"), "/c/1/vouchers?") {
+		t.Fatalf("new voucher in a closed year: %d %v", code, h)
+	}
+	if _, b := c.get(h.Get("Location")); !strings.Contains(b, "är avslutat och låst") || !strings.Contains(b, `class="error"`) {
+		t.Errorf("no error after the redirect:\n%s", b)
+	}
+	// The open new year still gets the form.
+	if code, b := c.get("/c/1/vouchers/new"); code != 200 || !strings.Contains(b, "Ny verifikation") {
+		t.Errorf("new voucher in the open year: %d", code)
+	}
 }
 
 func TestTemplatesChartAndCompanies(t *testing.T) {
@@ -522,5 +535,53 @@ func TestStartPageHighlightsCompanies(t *testing.T) {
 	if code != http.StatusUnprocessableEntity || !strings.Contains(body, `<details class="add-company" open>`) ||
 		!strings.Contains(body, `value="Ny"`) {
 		t.Errorf("failed create did not open the form: %d", code)
+	}
+}
+
+// A förening on a small chart: the proposed accounts are missing, so the page
+// asks before adding them, and nothing is closed until that has been done.
+func TestCloseOffersToAddMissingAccounts(t *testing.T) {
+	c := newClient(t)
+	src := "#FLAGGA 0\n#SIETYP 4\n#FNAMN \"Förening\"\n#FTYP I\n#RAR 0 20260101 20261231\n#KONTO 1930 \"Bank\"\n#KONTO 3000 \"Intäkter\"\n#KTYP 1930 T\n#KTYP 3000 I\n#VER A 1 20260301 \"Intäkt\"\n{\n#TRANS 1930 {} 100.00\n#TRANS 3000 {} -100.00\n}\n"
+	var body bytes.Buffer
+	mw := multipart.NewWriter(&body)
+	fw, _ := mw.CreateFormFile("file", "x.se")
+	fw.Write([]byte(src))
+	mw.Close()
+	req, _ := http.NewRequest("POST", c.base+"/import", &body)
+	req.Header.Set("Content-Type", mw.FormDataContentType())
+	if code, b, _ := c.do(req); code != http.StatusSeeOther {
+		t.Fatalf("import: %d %s", code, b)
+	}
+	code, page := c.get("/c/1/close?year=1")
+	if code != 200 || !strings.Contains(page, "finns inte i kontoplanen") || !strings.Contains(page, `name="addaccounts"`) ||
+		!strings.Contains(page, "2069") || !strings.Contains(page, "2068") || !strings.Contains(page, "ideell förening") {
+		t.Fatalf("no offer to add accounts: %d\n%s", code, page)
+	}
+	if strings.Contains(page, `name="confirm"`) {
+		t.Error("close form shown before the accounts exist")
+	}
+	if strings.Contains(page, "Kontona existerar inte") {
+		t.Error("error shown on the first visit, before the user chose anything")
+	}
+	// Pressing the preview button with accounts that do not exist says so.
+	code, page = c.get("/c/1/close?year=1&result=2069&carry=2068")
+	if code != 422 || !strings.Contains(page, "Kontona existerar inte i kontoplanen: 2069, 2068") || !strings.Contains(page, `name="addaccounts"`) {
+		t.Errorf("preview with missing accounts: %d\n%s", code, page)
+	}
+	// Confirming the close directly closes nothing either.
+	if _, b, _ := c.post("/c/1/close", url.Values{"year": {"1"}, "confirm": {"yes"}}, nil); !strings.Contains(b, "addaccounts") {
+		t.Error("direct close did not stop at the account offer")
+	}
+	if _, b := c.get("/c/1/vouchers"); strings.Contains(b, "BS1") {
+		t.Fatal("voucher posted without the accounts")
+	}
+	code, _, h := c.post("/c/1/close", url.Values{"year": {"1"}, "result": {"2069"}, "carry": {"2068"}, "addaccounts": {"yes"}}, nil)
+	if code != http.StatusSeeOther || !strings.Contains(h.Get("Location"), "/close?") {
+		t.Fatalf("add accounts: %d %v", code, h)
+	}
+	code, page = c.get(h.Get("Location"))
+	if code != 200 || strings.Contains(page, "finns inte i kontoplanen") || !strings.Contains(page, `name="confirm"`) {
+		t.Fatalf("preview after adding: %d\n%s", code, page)
 	}
 }

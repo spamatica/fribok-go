@@ -141,8 +141,7 @@ func withPath(next http.Handler) http.Handler {
 
 // sectionOf names the part of the app a request path belongs to, as used by
 // the top bar: "accounts", "vouchers", "ledger", "trial", "income",
-// "balance", "vat" and "ne" for those pages of a company (the budget counts
-// as "income"), "" for the company's overview (and the pages reached from
+// "balance", "budget", "vat" and "ne" for those pages of a company, "" for the company's overview (and the pages reached from
 // it), and "home" or "templates" outside companies.
 func sectionOf(path string) string {
 	parts := strings.Split(strings.Trim(path, "/"), "/")
@@ -151,10 +150,8 @@ func sectionOf(path string) string {
 			return ""
 		}
 		switch parts[2] {
-		case "accounts", "vouchers", "ledger", "trial", "income", "balance", "vat", "ne":
+		case "accounts", "vouchers", "ledger", "trial", "income", "balance", "budget", "vat", "ne":
 			return parts[2]
-		case "budget": // reached from the income statement
-			return "income"
 		}
 		return ""
 	}

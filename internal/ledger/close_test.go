@@ -187,12 +187,64 @@ func TestCloseYearValidation(t *testing.T) {
 	if ys, _ := s.Years(ctx, cid); len(ys) != 1 || ys[0].LockedUntil != "" {
 		t.Errorf("refused close changed state: %+v", ys)
 	}
-	// A chart without the usual accounts needs explicit ones.
+	// A chart without the usual accounts: the defaults are still proposed, but
+	// closing refuses them until they have been added.
 	s2, cid2, cur2 := importClose(t, strings.NewReplacer(
 		`#KONTO 2098 "Vinst eller förlust från föregående år"`+"\n", "",
 		`#KONTO 2099 "Årets resultat"`+"\n", "").Replace(closeBooks))
 	_, err := s2.CloseYear(ctx, cid2, cur2.ID, "", "")
-	wantInvalid(t, err, "Ange konto")
+	wantInvalid(t, err, "finns inte")
+}
+
+// A small chart lacks the accounts closing proposes: they are suggested anyway,
+// reported as missing, and added on request as equity accounts.
+func TestCloseAddsMissingAccounts(t *testing.T) {
+	ctx := context.Background()
+	sale := []Line{{Account: "1920", Amount: 1000_00}, {Account: "3000", Amount: -1000_00}}
+	for _, c := range []struct{ ftyp, result, carry string }{
+		{"I", "2069", "2068"},
+		{"AB", "2099", "2098"},
+	} {
+		s, cid, fy := typedCompany(t, c.ftyp, 2, sale) // K1 Mini
+		r, cr, err := s.DefaultCloseAccounts(ctx, cid)
+		if err != nil || r != c.result || cr != c.carry {
+			t.Fatalf("%s: defaults %q %q %v", c.ftyp, r, cr, err)
+		}
+		missing, err := s.MissingCloseAccounts(ctx, cid, r, cr)
+		if err != nil || len(missing) != 2 || missing[0].Number != c.result || missing[1].Number != c.carry || missing[0].Name == "" {
+			t.Fatalf("%s: missing %v %v", c.ftyp, missing, err)
+		}
+		if _, err := s.CloseYear(ctx, cid, fy.ID, r, cr); err == nil {
+			t.Fatalf("%s: closed without the accounts", c.ftyp)
+		}
+		if _, err := s.AddCloseAccounts(ctx, cid, r, cr); err != nil {
+			t.Fatal(err)
+		}
+		if missing, _ = s.MissingCloseAccounts(ctx, cid, r, cr); len(missing) != 0 {
+			t.Errorf("%s: still missing %v", c.ftyp, missing)
+		}
+		plan, err := s.CloseYear(ctx, cid, fy.ID, r, cr)
+		if err != nil {
+			t.Fatalf("%s: %v", c.ftyp, err)
+		}
+		if got := openingMap(plan); got[c.carry] != -1000_00 {
+			t.Errorf("%s: opening %v", c.ftyp, got)
+		}
+	}
+	// Accounts outside the equity range are not proposed for adding.
+	s, cid, _ := typedCompany(t, "AB", 2)
+	if m, _ := s.MissingCloseAccounts(ctx, cid, "9999", "abc"); len(m) != 0 {
+		t.Errorf("proposed %v", m)
+	}
+}
+
+func TestCloseGuideForEveryForm(t *testing.T) {
+	for _, f := range []string{"", "AB", "EK", "BRF", "E", "I", "S", "TSF", "HB", "KB"} {
+		g := CloseGuideFor(f)
+		if g.Heading == "" || len(g.Paras) < 2 {
+			t.Errorf("%q: no guide", f)
+		}
+	}
 }
 
 // In the real file the year was already closed by hand against 2069/8999, so

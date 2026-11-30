@@ -46,7 +46,9 @@ type ClosePlan struct {
 // for an aktiebolag, 2069/2068 for an ideell förening, 2019/2010 for an
 // enskild firma. Of the candidates it prefers the account the company already
 // uses, then an enabled one, then one in the company's template. Either may be
-// "" if none of them exists, or for a handelsbolag (divided by hand).
+// "" for a handelsbolag (divided by hand). If none of the candidates exists the
+// form's first choice is proposed anyway; closing then offers to add it (see
+// MissingCloseAccounts).
 func (s *Store) DefaultCloseAccounts(ctx context.Context, companyID int64) (result, carry string, err error) {
 	c, err := s.Company(ctx, companyID)
 	if err != nil {
@@ -88,7 +90,7 @@ func (s *Store) DefaultCloseAccounts(ctx context.Context, companyID int64) (resu
 				return c, nil
 			}
 		}
-		return "", nil
+		return cands[0], nil
 	}
 	if result, err = pick(sc.result...); err != nil {
 		return

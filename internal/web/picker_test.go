@@ -266,7 +266,7 @@ func TestSectionOf(t *testing.T) {
 		"/c/1/": "", "/c/1": "", "/c/1/close": "", "/c/1/export.se": "", "/c/1/lock": "",
 		"/c/1/accounts": "accounts", "/c/1/accounts/1930": "accounts", "/c/1/vouchers": "vouchers",
 		"/c/1/vouchers/new": "vouchers", "/c/1/vouchers/5/correct": "vouchers",
-		"/c/12/ledger": "ledger", "/c/1/trial": "trial", "/c/1/income": "income", "/c/1/budget": "income", "/c/1/balance": "balance",
+		"/c/12/ledger": "ledger", "/c/1/trial": "trial", "/c/1/income": "income", "/c/1/budget": "budget", "/c/1/balance": "balance",
 	} {
 		if got := sectionOf(path); got != want {
 			t.Errorf("sectionOf(%q) = %q, want %q", path, got, want)

@@ -5,9 +5,12 @@
   <p><strong>Avsluta året används när du går vidare till nästa räkenskapsår.</strong> Det bokför årets resultat om det inte redan är bokfört, skapar eller återanvänder nästa år, skriver nästa års ingående balanser och låser året.</p>
   <p class="muted">Det går inte att ångra. Importerade år är inte automatiskt låsta: vill du bara hindra ändringar i ett äldre år, använd <a href="/c/{{.P.Company.ID}}/#lock">Lås period</a> i stället. Det ändrar inte nästa års ingående balanser.</p>
 </div>
+<div class="info">
+  <h2>{{.Guide.Heading}}</h2>
+  {{range .Guide.Paras}}<p>{{.}}</p>{{end}}
+  <p class="muted">Innan du avslutar: kontrollera att alla verifikationer är bokförda, att banken stämmer av mot bokföringen, att momsen är redovisad och att eventuella avskrivningar och periodiseringar är gjorda. När året är avslutat är det låst.</p>
+</div>
 {{if .Error}}<p class="error">{{.Error}}</p>{{end}}
-{{if not .P.Company.Type}}<p class="muted">Ingen företagsform är angiven, så förslaget utgår från aktiebolag. Ange företagsformen på <a href="/c/{{.P.Company.ID}}/">företagssidan</a> för rätt konton (till exempel 2019 och 2010 för enskild firma, 2069 och 2068 för ideell förening).</p>
-{{else if or (eq .P.Company.Type "HB") (eq .P.Company.Type "KB")}}<p class="muted">I ett handels- eller kommanditbolag fördelas resultatet på delägarna (2019, 2029 …). Boka fördelningen med en egen verifikation och ange här kontot för delägarnas resultat och kontot det förs över till.</p>{{end}}
 <form method="get" action="/c/{{.P.Company.ID}}/close">
   <input type="hidden" name="year" value="{{.YearID}}">
   <p>
@@ -15,7 +18,23 @@
     <label>Balanserat resultat (nytt år) <input name="carry" value="{{.Carry}}" size="6"></label>
     <button>Förhandsgranska</button>
   </p>
+  {{if and .Missing .Submitted}}<p class="error">Kontona existerar inte i kontoplanen: {{range $i, $a := .Missing}}{{if $i}}, {{end}}{{$a.Number}}{{end}}. Lägg till {{if gt (len .Missing) 1}}dem{{else}}det{{end}} med knappen nedan eller ange andra konton.</p>{{end}}
 </form>
+{{if .Missing}}
+<div class="warning" id="addaccounts">
+  <h2>Kontona finns inte i kontoplanen</h2>
+  <p>Förslaget använder konton som inte finns i er kontoplan:</p>
+  <ul>{{range .Missing}}<li><strong>{{.Number}}</strong> {{.Name}}</li>{{end}}</ul>
+  <p>Vill du lägga till {{if gt (len .Missing) 1}}dem{{else}}det{{end}} i kontoplanen (som eget kapital-konto)? Inget avslutas än: efter tillägget får du en förhandsgranskning att kontrollera. Du kan också välja andra konton i fälten ovan.</p>
+  <form method="post" action="/c/{{.P.Company.ID}}/close">
+    <input type="hidden" name="year" value="{{.YearID}}">
+    <input type="hidden" name="result" value="{{.Result}}">
+    <input type="hidden" name="carry" value="{{.Carry}}">
+    <input type="hidden" name="addaccounts" value="yes">
+    <button class="primary">Lägg till {{if gt (len .Missing) 1}}kontona{{else}}kontot{{end}} och fortsätt</button>
+  </form>
+</div>
+{{end}}
 {{if .Planned}}
 <h2>Förhandsgranskning: {{.Plan.Year.Start}} – {{.Plan.Year.End}}</h2>
 {{if .Plan.NextExists}}

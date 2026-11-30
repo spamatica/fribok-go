@@ -4,6 +4,7 @@
 {{template "yearpicker" .}}
 {{if .P.Year.LockedUntil}}<p class="muted">Låst till och med {{.P.Year.LockedUntil}}.</p>{{end}}
 {{if .Notice}}<p class="notice">{{.Notice}}</p>{{end}}
+{{if .P.Error}}<p class="error">{{.P.Error}}</p>{{end}}
 <p class="noprint"><a class="btn primary" href="/c/{{.P.Company.ID}}/vouchers/new?year={{.P.Year.ID}}" data-shortcut="n" aria-keyshortcuts="N">Ny verifikation <kbd class="shortcut" aria-hidden="true">N</kbd></a></p>
 {{range .Vouchers}}
 <div class="voucher" id="v{{.ID}}">

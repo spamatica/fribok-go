@@ -66,6 +66,13 @@ period" instead of "Avsluta året". Closing is for the year you are actually
 finishing; its preview explains that it writes the next year's opening balances
 and cannot be undone.
 
+The closing page explains in plain language how a year is customarily closed
+for the company's form (aktiebolag, enskild firma, förening, handelsbolag) and
+proposes the result and carry accounts for it. If the proposed accounts are not
+in the company's chart (small charts such as K1 Mini lack 2068/2069 and
+2098/2099) the page first asks whether to add them as equity accounts; nothing
+is closed until the accounts exist and the preview has been confirmed.
+
 Company names are unique, ignoring case and extra whitespace. Creating a
 company with an existing name reopens the form with an error. Importing a SIE
 file whose `#FNAMN` is already used opens a rename step with a suggestion such
