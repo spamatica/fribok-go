@@ -120,3 +120,30 @@ func TestDeleteCompanyFlow(t *testing.T) {
 		t.Errorf("deleted company page still exists: %d", code)
 	}
 }
+
+func TestMenuNameAndSettingsLink(t *testing.T) {
+	c := newClient(t)
+	c.importSmall()
+	code, body := c.get("/c/1/vouchers")
+	if code != http.StatusOK {
+		t.Fatalf("vouchers: %d", code)
+	}
+	for _, want := range []string{
+		"<title>Verifikationer – Fribok-go</title>",
+		`<a class="brand" href="/">Fribok-go</a>`,
+		`<a href="/c/1/">Inställningar</a>`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("page lacks %q", want)
+		}
+	}
+	// Inställningar is the last menu item.
+	nav := body[strings.Index(body, "<nav>"):strings.Index(body, "</nav>")]
+	if !strings.HasSuffix(strings.TrimSpace(nav), "Inställningar</a>") {
+		t.Errorf("Inställningar is not last in the menu:\n%s", nav)
+	}
+	_, body = c.get("/c/1/")
+	if !strings.Contains(body, `<a href="/c/1/" aria-current="page">Inställningar</a>`) {
+		t.Error("Inställningar is not marked current on the company page")
+	}
+}

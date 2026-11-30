@@ -1,4 +1,4 @@
-/* Fribok: one stylesheet, no framework. Light and dark follow the system. */
+/* Fribok-go: one stylesheet, no framework. Light and dark follow the system. */
 
 :root {
   color-scheme: light dark;
@@ -65,7 +65,6 @@ header.top {
 .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: .02em; color: var(--fg); }
 .brand:hover { text-decoration: none; color: var(--accent); }
 .company { font-weight: 600; color: var(--muted); }
-.company[aria-current="page"] { color: var(--fg); }
 header.top nav { display: flex; flex-wrap: wrap; gap: .1rem; }
 .company ~ nav { flex-basis: 100%; margin-top: .3rem; }
 header.top nav a {

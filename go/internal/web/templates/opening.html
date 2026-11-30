@@ -4,7 +4,7 @@
 {{template "yearpicker" .}}
 {{if .Error}}<p class="error">{{.Error}}</p>{{end}}
 {{if .St.Editable}}
-<p class="muted">Det här är företagets första räkenskapsår i Fribok. Ange saldona på balanskontona vid årets början, till exempel från förra årets bokslut på papper eller i ett annat program: tillgångar i debet, eget kapital och skulder i kredit. Summan av debet och kredit ska vara lika. Följande år får sina ingående balanser från bokslutet. Formuläret går inte att ändra när någon del av året har låsts.</p>
+<p class="muted">Det här är företagets första räkenskapsår i Fribok-go. Ange saldona på balanskontona vid årets början, till exempel från förra årets bokslut på papper eller i ett annat program: tillgångar i debet, eget kapital och skulder i kredit. Summan av debet och kredit ska vara lika. Följande år får sina ingående balanser från bokslutet. Formuläret går inte att ändra när någon del av året har låsts.</p>
 <form method="post" action="/c/{{.P.Company.ID}}/opening?year={{.P.Year.ID}}">
 <datalist id="balance-accounts">{{range .Accounts}}<option value="{{.Number}}">{{.Number}} {{.Name}}</option>{{end}}</datalist>
 <table>

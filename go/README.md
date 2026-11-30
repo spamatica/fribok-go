@@ -1,4 +1,4 @@
-# Fribok (Go rewrite, work in progress)
+# Fribok-go (Go rewrite of Fribok, work in progress)
 
 A small web UI for bookkeeping, built on SQLite. The Java application in the
 parent directory is the reference implementation.
@@ -213,7 +213,7 @@ edited one by one, and the income statement covers the whole year, so
 there is no budget for part of a year yet.
 
 ## Opening balances
-A company's first year in Fribok can be given opening balances by hand
+A company's first year in Fribok-go can be given opening balances by hand
 (`/c/{id}/opening`, "ingående balanser" on the company page), for books that
 move over from paper or another program. Only balance sheet accounts are
 accepted, each once, and debit must equal credit. The form closes once any

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{.}} – Fribok</title>
+<title>{{.}} – Fribok-go</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/static/style.css">
 </head>
@@ -19,7 +19,7 @@
 {{/* The top bar, and the start of <main>, on pages that belong to no company. */}}
 {{define "nav0"}}
 <header class="top">
-  <a class="brand" href="/">Fribok</a>
+  <a class="brand" href="/">Fribok-go</a>
   <nav>
     <a href="/" data-shortcut="f" aria-keyshortcuts="F"{{if active "home"}} aria-current="page"{{end}}>Företag <kbd class="shortcut" aria-hidden="true">F</kbd></a>
     <a href="/templates" data-shortcut="k" aria-keyshortcuts="K"{{if active "templates"}} aria-current="page"{{end}}>Kontoplansmallar <kbd class="shortcut" aria-hidden="true">K</kbd></a>
@@ -31,8 +31,8 @@
 {{/* The top bar with the company's pages, and the start of <main>. Expects .Company. */}}
 {{define "nav"}}
 <header class="top">
-  <a class="brand" href="/">Fribok</a>
-  <a class="company" href="/c/{{.Company.ID}}/"{{if active ""}} aria-current="page"{{end}}>{{.Company.Name}}</a>
+  <a class="brand" href="/">Fribok-go</a>
+  <a class="company" href="/c/{{.Company.ID}}/">{{.Company.Name}}</a>
   <nav>
     <a href="/c/{{.Company.ID}}/accounts" data-shortcut="k" aria-keyshortcuts="K"{{if active "accounts"}} aria-current="page"{{end}}>Kontoplan <kbd class="shortcut" aria-hidden="true">K</kbd></a>
     <a href="/c/{{.Company.ID}}/vouchers" data-shortcut="v" aria-keyshortcuts="V"{{if active "vouchers"}} aria-current="page"{{end}}>Verifikationer <kbd class="shortcut" aria-hidden="true">V</kbd></a>
@@ -42,6 +42,7 @@
     <a href="/c/{{.Company.ID}}/balance" data-shortcut="b" aria-keyshortcuts="B"{{if active "balance"}} aria-current="page"{{end}}>Balansräkning <kbd class="shortcut" aria-hidden="true">B</kbd></a>
     <a href="/c/{{.Company.ID}}/vat" data-shortcut="m" aria-keyshortcuts="M"{{if active "vat"}} aria-current="page"{{end}}>Moms <kbd class="shortcut" aria-hidden="true">M</kbd></a>
     {{if eq .Company.Type "E"}}<a href="/c/{{.Company.ID}}/ne" data-shortcut="e" aria-keyshortcuts="E"{{if active "ne"}} aria-current="page"{{end}}>NE <kbd class="shortcut" aria-hidden="true">E</kbd></a>{{end}}
+    <a href="/c/{{.Company.ID}}/"{{if active ""}} aria-current="page"{{end}}>Inställningar</a>
   </nav>
 </header>
 <main>

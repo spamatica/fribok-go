@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start Fribok, wait until it responds, and open it in the default browser.
+# Start Fribok-go, wait until it responds, and open it in the default browser.
 #
 #   ./start.sh
 #
@@ -53,7 +53,7 @@ if command -v curl >/dev/null 2>&1 && curl -fsS -o /dev/null "$URL/" 2>/dev/null
   exit 1
 fi
 
-echo "Startar Fribok på $URL (databas: $DB)"
+echo "Startar Fribok-go på $URL (databas: $DB)"
 "$BIN" -addr "$ADDR" -db "$DB" >>"$LOG" 2>&1 &
 SERVER_PID=$!
 
@@ -61,7 +61,7 @@ ready=0
 i=0
 while [ "$i" -lt 100 ]; do
   if ! kill -0 "$SERVER_PID" 2>/dev/null; then
-    echo "Fribok startade inte. Senaste logg:" >&2
+    echo "Fribok-go startade inte. Senaste logg:" >&2
     tail -n 20 "$LOG" >&2 || true
     exit 1
   fi
@@ -85,7 +85,7 @@ while [ "$i" -lt 100 ]; do
 done
 
 if [ "$ready" -ne 1 ]; then
-  echo "Fribok svarade inte på $URL. Senaste logg:" >&2
+  echo "Fribok-go svarade inte på $URL. Senaste logg:" >&2
   tail -n 20 "$LOG" >&2 || true
   exit 1
 fi
@@ -117,6 +117,6 @@ open_browser() {
   echo "Öppna $URL i webbläsaren."
 }
 
-echo "Fribok körs. Stäng med Ctrl+C."
+echo "Fribok-go körs. Stäng med Ctrl+C."
 open_browser
 wait "$SERVER_PID"
