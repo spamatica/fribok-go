@@ -11,5 +11,6 @@ test_files/
 /.gomodcache/
 /.gopath/
 /fribok
+/fribok-desktop
 /fribok.log
 /.fuse_hidden*

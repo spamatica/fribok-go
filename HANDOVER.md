@@ -113,6 +113,25 @@ enskild firma (the NE amounts are typed into Skatteverket's e-service).
   Java version is a desktop app and never had a login, but a web app needs
   one before it listens anywhere else.
 
+## Desktop application (prototype on branch `desktop-webview`)
+A standalone Linux window around the web UI, in `cmd/fribok-desktop`
+(see "Desktop window" in `README.md`). Tested by hand: the window, SIE
+upload, keyboard shortcuts, the save dialog for downloads and the print
+dialog all work. Not tested: dark mode and the print stylesheet in the
+webview.
+
+Still open:
+- `webview_go` is unmaintained and hardcodes WebKitGTK 4.0; it builds here
+  only with a `pkg-config` shim to 4.1. Replace it with a maintained fork or
+  our own thin cgo wrapper before a release.
+- Take an automatic backup before migrations run, since an installed app
+  makes in-place upgrades matter (see "Working conventions").
+- Packaging (AppImage or `.deb`), icon and desktop entry.
+- Windows and macOS: the same approach works, but needs code signing and
+  per-platform download and print handling (`native_linux.go` is Linux-only).
+- Pages without a PDF (VAT, NE, budget, opening balances) rely on the print
+  dialog's "Print to File".
+
 ## Part 3: matching the Java version (invoicing, purchasing, stock)
 These are large modules that a förening or a small enskild firma usually
 handles with a separate invoicing tool, or by hand. Decide whether

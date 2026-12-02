@@ -6,6 +6,7 @@ lives in `legacy-java/` and is the reference implementation.
     go test ./...
     go run ./cmd/fribok            # http://127.0.0.1:8080, database in ./fribok.db
     ./start.sh                     # start and open the browser (desktop use)
+    go build -tags desktop -o fribok-desktop ./cmd/fribok-desktop   # native window (Linux)
 
 There is no authentication yet: keep it listening on localhost.
 
@@ -24,6 +25,31 @@ The script works from any directory and only ever starts one server per port.
 When companies already exist, the start page shows them as prominent cards;
 the create/import forms are collapsed under "Lägg till företag".
 
+## Desktop window (prototype, Linux)
+`cmd/fribok-desktop` wraps the same web UI in a native window (WebKitGTK
+through `webview_go`), so no browser is needed. It builds only with
+`-tags desktop`, so `go vet ./...` and `go test ./...` do not need GTK.
+
+    sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev gcc pkg-config
+    go build -tags desktop -o fribok-desktop ./cmd/fribok-desktop
+    ./fribok-desktop [-db file] [-debug]
+
+- The server listens on a random port on 127.0.0.1. The first request carries
+  a per-launch token and gets a cookie; any other request gets 403, so other
+  local processes cannot use it.
+- The database is `$XDG_DATA_HOME/fribok/fribok.db` (default
+  `~/.local/share/fribok/fribok.db`) unless `-db` is given. A lock file next to
+  it (`fribok.db.lock`) allows one running instance per database.
+- Downloads (SIE export, PDFs, backup) open a native "Spara som" dialog, and
+  Ctrl+P / `window.print()` open the native print dialog. Both are in
+  `native_linux.go`, because the bare webview does neither.
+- `webview_go` is unmaintained and asks for `webkit2gtk-4.0`, which newer
+  distributions no longer ship. Work around it with a `webkit2gtk-4.0.pc` that
+  is a copy of `webkit2gtk-4.1.pc`, in a directory on `PKG_CONFIG_PATH`.
+- Not done: automatic backup before migrations, packaging (AppImage, `.deb`),
+  an icon, and Windows or macOS builds (the extra work there is mostly code
+  signing and per-platform download and print handling).
+
 ## Layout
 - `internal/money`  amounts as integer öre (debit positive, credit negative)
 - `internal/sie`    SIE 4 parser (CP437 or UTF-8) and writer (CP437)
@@ -34,6 +60,8 @@ the create/import forms are collapsed under "Lägg till företag".
 - `internal/pdf`    small A4 PDF writer (Helvetica text, tables and page breaks)
 - `internal/web`    server-rendered pages (html/template), `static/` holds the
   stylesheet (light, dark and print) and the form scripts
+- `cmd/fribok`, `cmd/fribok-desktop`  the web server and the native-window
+  prototype
 
 ## Importing SIE files
 `/` imports a SIE file as a new company. Later years are added to an existing
